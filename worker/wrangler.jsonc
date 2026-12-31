@@ -4,6 +4,16 @@
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-12",
   "workers_dev": true,
+  "ratelimits": [
+    {
+      "name": "CLIENT_RATE_LIMITER",
+      "namespace_id": "7319472201",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
   "durable_objects": {
     "bindings": [
       {

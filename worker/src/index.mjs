@@ -101,12 +101,20 @@ export default {
     const origin = request.headers.get('Origin');
     const headers = corsHeaders(origin);
 
-    if (origin && !allowedOrigins.has(origin)) {
+    if (!origin || !allowedOrigins.has(origin)) {
       return jsonResponse({ error: 'This app origin is not allowed.' }, 403, headers);
     }
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers });
+    }
+
+    const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const rateLimit = await env.CLIENT_RATE_LIMITER.limit({ key: clientIp });
+    if (!rateLimit.success) {
+      headers.set('Retry-After', '60');
+      headers.set('Cache-Control', 'no-store');
+      return jsonResponse({ error: 'Too many requests. Try again in a minute.' }, 429, headers);
     }
 
     const requestUrl = new URL(request.url);
