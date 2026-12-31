@@ -4,6 +4,8 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:4173'
 ]);
 const allowedRegions = new Set(['na', 'eu', 'fr', 'de', 'jp']);
+const refreshLimit = 24;
+const refreshWindowMs = 24 * 60 * 60 * 1000;
 
 function corsHeaders(origin) {
   const headers = new Headers({
@@ -62,8 +64,40 @@ export function parseLodestoneProfile(html, id) {
   };
 }
 
+export class CharacterRefreshLimiter {
+  constructor(ctx) {
+    this.ctx = ctx;
+  }
+
+  async fetch() {
+    const now = Date.now();
+    const cutoff = now - refreshWindowMs;
+    const decision = await this.ctx.storage.transaction(async storage => {
+      const saved = await storage.get('refreshTimestamps');
+      const timestamps = Array.isArray(saved)
+        ? saved.filter(timestamp => Number.isSafeInteger(timestamp) && timestamp > cutoff)
+        : [];
+
+      if (timestamps.length >= refreshLimit) {
+        return {
+          allowed: false,
+          retryAfterSeconds: Math.max(1, Math.ceil((timestamps[0] + refreshWindowMs - now) / 1000))
+        };
+      }
+
+      timestamps.push(now);
+      await storage.put('refreshTimestamps', timestamps);
+      return { allowed: true, remaining: refreshLimit - timestamps.length };
+    });
+
+    return new Response(JSON.stringify(decision), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const origin = request.headers.get('Origin');
     const headers = corsHeaders(origin);
 
@@ -87,6 +121,19 @@ export default {
     const region = requestUrl.searchParams.get('region') || 'na';
     if (!allowedRegions.has(region)) {
       return jsonResponse({ error: 'Choose a supported Lodestone region.' }, 400, headers);
+    }
+
+    const limiterId = env.CHARACTER_REFRESH_LIMITER.idFromName(`${region}:${id}`);
+    const limiter = env.CHARACTER_REFRESH_LIMITER.get(limiterId);
+    const limitResponse = await limiter.fetch('https://refresh-limiter.internal/consume', { method: 'POST' });
+    const limit = await limitResponse.json();
+    if (!limit.allowed) {
+      headers.set('Retry-After', String(limit.retryAfterSeconds));
+      headers.set('Cache-Control', 'no-store');
+      return jsonResponse({
+        error: 'This character has reached 24 refresh requests in the last 24 hours. Try again later.',
+        retryAfterSeconds: limit.retryAfterSeconds
+      }, 429, headers);
     }
 
     let upstream;

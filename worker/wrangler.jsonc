@@ -3,5 +3,19 @@
   "name": "ffxiv-job-quick-cards-lodestone",
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-12",
-  "workers_dev": true
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CHARACTER_REFRESH_LIMITER",
+        "class_name": "CharacterRefreshLimiter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CharacterRefreshLimiter"]
+    }
+  ]
 }
