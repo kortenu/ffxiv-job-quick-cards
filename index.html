@@ -41,27 +41,41 @@ li+li{margin-top:5px}
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
 kbd{font:600 .77rem ui-monospace,Consolas,monospace;background:#11151b;border:1px solid #4c5362;border-bottom-width:2px;border-radius:6px;padding:3px 6px;color:#fff}
 .source{border-top:1px solid var(--line);margin-top:14px;padding-top:11px;font-size:.83rem;color:var(--muted)}
-.guide-toggle{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);margin-top:16px;padding-top:13px;color:var(--accent);font-weight:700;cursor:pointer;list-style:none}
-.guide-toggle::-webkit-details-marker{display:none}
-.guide-toggle::before{content:"＋";display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid #41675f;border-radius:50%;font-size:1rem}
-.deep-guide[open]>.guide-toggle::before{content:"−"}
-.guide-body{padding:14px 0 2px}
-.guide-body h3{margin-top:15px}
-.guide-body h3:first-child{margin-top:0}
-.guide-body p,.guide-body li{color:#e2e5eb}
-.guide-body .flow{margin-bottom:12px}
-.guide-body .step{font-size:.93rem}
+.guide-toggle{display:flex;align-items:center;gap:9px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;margin-top:16px;padding:13px 0 0;color:var(--accent);font-weight:700;text-align:left}
+.guide-toggle::before{content:"↗";display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid #41675f;border-radius:50%;font-size:1rem}
+.guide-dialog{width:min(1000px,calc(100vw - 24px));max-width:none;max-height:min(90vh,960px);overflow:hidden;padding:0;border:1px solid #4a5365;border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0009}
+.guide-dialog::backdrop{background:#080a0dcc;backdrop-filter:blur(4px)}
+.guide-dialog-shell{display:flex;flex-direction:column;height:min(90vh,960px);max-height:min(90vh,960px)}
+.guide-modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);background:#1b1e26}
+.guide-modal-title{margin:0;font-size:1.4rem}
+.guide-modal-meta{display:flex;align-items:center;gap:10px;margin-top:4px;color:var(--muted);font-size:.9rem}
+.guide-close{flex:none}
+.guide-modal-content{container-type:inline-size;flex:1;min-height:0;overflow:auto;padding:22px}
+.guide-modal-content .source{margin-bottom:16px}
+.guide-modal-content .guide-body{border-top:1px solid var(--line);padding-top:18px}
+.guide-modal-content .guide-body h3{margin-top:17px}
+.guide-modal-content .guide-body h3:first-child{margin-top:0}
+.guide-modal-content .guide-body p,.guide-modal-content .guide-body li{color:#e2e5eb}
+.guide-modal-content .guide-body .flow{margin-bottom:12px}
+.guide-modal-content .guide-body .step{font-size:.93rem}
+.guide-terms{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#171a21;color:#e2e5eb}
+.guide-terms strong{color:var(--accent)}
+.action-glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:8px 18px;padding:0;list-style:none}
+.action-glossary li{display:flex;align-items:center;gap:7px;margin:0}
+.action-glossary li>span{min-width:0}
+.action-glossary img{width:28px;height:28px;object-fit:contain;border-radius:4px;flex:none}
+.action-glossary strong{color:#fff}
+.guide-modal-content .action-glossary{margin:10px 0 20px}
 .guide-caveat{border-left:3px solid var(--gold);padding:8px 12px;color:#f6e9bf;background:#292518;border-radius:0 8px 8px 0;margin-top:12px}
 .card{cursor:pointer}
-.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.card a,.card summary{cursor:pointer}
+.card a{cursor:pointer}
 a{color:var(--blue);text-underline-offset:3px}
 .empty{color:var(--muted);text-align:center;padding:32px;display:none}
 .empty.show{display:block}
 .note{margin:20px 0 4px;color:var(--muted);font-size:.9rem}
 footer{max-width:var(--content-width);margin:0 auto;padding:0 36px 36px;color:var(--muted);font-size:.83rem}
 @container (min-width:720px){.split{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){header{padding:28px 18px 20px}main{padding:18px}.controls{padding:10px 14px}.control-inner{gap:8px}footer{padding:0 18px 24px}}
+@media(max-width:700px){header{padding:28px 18px 20px}main{padding:18px}.controls{padding:10px 14px}.control-inner{gap:8px}footer{padding:0 18px 24px}.guide-dialog{width:calc(100vw - 12px);max-height:94vh;border-radius:12px}.guide-dialog-shell{max-height:94vh}.guide-modal-head,.guide-modal-content{padding:16px}.guide-modal-title{font-size:1.2rem}}
 @media print{body{background:#fff;color:#111}.controls{position:static;background:white}.card{break-inside:avoid;background:#fff;color:#111;border-color:#777;box-shadow:none}.box,.step{background:#f4f4f4;color:#111;border-color:#aaa}.muted,.eyebrow,.source,footer,.lede{color:#333}.callout{background:#fff8dc;color:#111}button,input{display:none}a{color:#124d9c}}
 </style>
 </head>
@@ -82,6 +96,15 @@ footer{max-width:var(--content-width);margin:0 auto;padding:0 36px 36px;color:va
     <button type="button" data-filter="gather" aria-pressed="false">Gather 3</button>
   </div>
 </nav>
+<dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-dialog-title">
+  <div class="guide-dialog-shell">
+    <div class="guide-modal-head">
+      <div><h2 class="guide-modal-title" id="guide-dialog-title"></h2><div class="guide-modal-meta"><span id="guide-dialog-role"></span><span class="level" id="guide-dialog-level"></span></div></div>
+      <button type="button" class="guide-close" id="guide-dialog-close" aria-label="Close job guide">Close</button>
+    </div>
+    <div class="guide-modal-content" id="guide-dialog-content"></div>
+  </div>
+</dialog>
 <main>
 <section class="grid" id="cards" aria-label="Job quick-reference cards">
 
@@ -236,15 +259,15 @@ const cards=[...document.querySelectorAll('.card')];
 const buttons=[...document.querySelectorAll('[data-filter]')];
 let category='all';
 const detailedGuides={
-  'Paladin':`<h3>Single target · high-level loop</h3><p>Repeat Fast Blade → Riot Blade → Royal Authority; spend the Atonement-family and Divine Might procs before replacing them. Use Fight or Flight on cooldown. Weave Imperator before Confiteor, then fit the Confiteor blade sequence and Goring Blade inside the buff window with your strongest available filler GCDs. Use Circle of Scorn, Expiacion, and Intervene without clipping.</p><h3>Dungeon AoE</h3><p>For 3+ targets use Total Eclipse → Prominence and Holy Circle. Keep Iron Will active, rotate mitigation, and use Hallowed Ground proactively on a heavy pull.</p><div class="guide-caveat">Latest retrieved Balance reference: patch 7.4. Your exact tank level is not recorded; level sync may remove upper-level actions. Check current in-game tooltips.</div>`,
-  'Warrior':`<h3>Single target · priority loop</h3><p>Keep Surging Tempest up with Storm’s Eye; use Storm’s Path to build Beast Gauge. Spend gauge before overcap and favor party-buff windows. Use Inner Release on cooldown, spend its Fell Cleave actions, and complete Primal Wrath/Rend follow-ups before they expire when unlocked. Use Upheaval on cooldown; avoid capping Infuriate or Onslaught charges.</p><h3>Dungeon AoE</h3><p>Use Overpower → Mythril Tempest and AoE gauge spenders against 3+ targets. Rotate mitigation; Bloodwhetting/Raw Intuition is a strong frequent sustain tool.</p><div class="guide-caveat">Latest retrieved Balance WAR guides: patch 7.4 (Dec 2025). Exact level is not in saved notes; use only actions available after sync.</div>`,
-  'Dark Knight':`<h3>Single target · priority loop</h3><p>Maintain Darkside; avoid capping MP or Blood. Use Hard Slash → Syphon Strike → Souleater as filler, and spend Blood with Bloodspiller or the Delirium sequence when unlocked, preferably in party buffs. Use Living Shadow early enough to land under buffs. Use Delirium, Salted Earth, Carve and Spit, and other damaging cooldowns on cooldown. Spend Edge of Shadow under buffs, near MP cap, or to refresh Darkside; use The Blackest Night for planned damage.</p><h3>Dungeon AoE · 3+ targets</h3><p>Use Unleash → Stalwart Soul, Quietus, Flood of Shadow, and Abyssal Drain. Rotate mitigation and keep Grit on while tanking.</p><div class="guide-caveat">Latest retrieved Balance DRK guide: patch 7.5 (Aug 2026). Exact level is not recorded; high-level follow-ups disappear when synced below their unlocks.</div>`,
-  'White Mage':`<h3>Level 45 damage loop</h3><div class="flow"><span class="step">Aero</span><span class="arrow">→</span><span class="step">Stone II filler</span><span class="arrow">→</span><span class="step">refresh Aero near expiry</span></div><p>Use Holy on 3+ targets; the stun is especially useful in dungeon pulls. Aero upgrades at level 46.</p><h3>Healing choices</h3><p>Use Cure II for urgent single-target healing, Regen for sustained tank healing, Medica for party damage, and Cure III when players are clustered. Keep casting damage while the party is safe. Benediction unlocks at 50, so it is not part of the current level-45 kit.</p><div class="guide-caveat">Based on Balance leveling guide patch 7.3 and your saved level 45. Healing is encounter-driven, not a fixed rotation.</div>`,
-  'Scholar':`<h3>Level 80 damage loop</h3><div class="flow"><span class="step">Biolysis upkeep</span><span class="arrow">→</span><span class="step">Broil III filler</span><span class="arrow">→</span><span class="step">Art of War at 3+</span></div><p>Refresh Biolysis near expiration. Keep the GCD moving and use instant casts to reposition or weave without clipping Broil.</p><h3>Aetherflow and healing</h3><p>Use Aetherflow on cooldown without overwriting stacks. Spend stacks on needed healing/mitigation; use Energy Drain if healing is covered and a stack would otherwise be wasted. Align Chain Stratagem with party burst, keep the fairy summoned, and plan shields before damage.</p><div class="guide-caveat">Based on Balance leveling guide patch 7.4 and your saved level 80. Choose healing actions for the encounter rather than following a fixed heal sequence.</div>`,
-  'Dragoon':`<h3>Level 80 single-target sequence</h3><div class="flow"><span class="step">True Thrust → Disembowel → Chaos Thrust → Wheeling Thrust → Fang and Claw</span><span class="arrow">↻</span><span class="step">True Thrust → Vorpal Thrust → Full Thrust → Fang and Claw → Wheeling Thrust</span></div><p>Alternate the buff/DoT combo and pure-damage combo. Keep Power Surge active and refresh Chaos Thrust’s DoT; use Life Surge on Full Thrust. If you make a combo mistake, finish the string rather than restarting.</p><h3>Dungeon AoE</h3><p>Use Doom Spike → Sonic Thrust → Coerthan Torment against 3+ targets. Weave damaging abilities on cooldown; mechanics and staying alive come before uptime and positionals.</p><div class="guide-caveat">Balance leveling source updated for patch 7.5; the listed level-64+ progression is adjusted to your saved level 80.</div>`,
-  'Samurai':`<h3>Level 90 build-and-spend loop</h3><p>Cycle the three Sen-generating combo routes: Gekko (Getsu), Kasha (Ka), and Yukikaze (Setsu). Keep the damage/haste buffs up. Refresh Higanbana near expiration with the damage buff active.</p><div class="flow"><span class="step">Build Sen</span><span class="arrow">→</span><span class="step">Midare Setsugekka → Tsubame-gaeshi</span><span class="arrow">→</span><span class="step">repeat combos</span></div><p>Spend Kenki with Shinten before overcap. Use Meikyo Shisui to accelerate the needed finishers. Align Ikishoten and Ogi Namikiri → Kaeshi: Namikiri with burst; Iaijutsu builds Meditation for Shoha. Avoid overwriting Sen or Meditation.</p><h3>Dungeon AoE</h3><p>Use the available AoE combo and Tenka Goken against 3+ targets; use Kyuten when it hits enough targets to beat Shinten.</p><div class="guide-caveat">Balance SAM guide last updated in 2025 with no patch label. Treat this as fundamentals, not a verified patch-7.58 opener; recheck after changes.</div>`,
-  'Black Mage':`<h3>Level 51 single-target cycle</h3><div class="flow"><span class="step">Blizzard III</span><span class="arrow">→</span><span class="step">Blizzard / refill MP</span><span class="arrow">→</span><span class="step">Fire III</span><span class="arrow">→</span><span class="step">Fire until MP is low</span><span class="arrow">↻</span></div><p>Keep Thunder II on the target; refresh near the end of its duration. Use Firestarter procs without interrupting the cast flow. Blizzard IV arrives at 58.</p><h3>Dungeon AoE and movement</h3><p>At level 51 against 3+ targets, use Freeze from Umbral Ice, then Transpose → Fire II → Flare → Transpose as MP and sync allow. Plan movement around instant casts, Swiftcast, and mechanics.</p><div class="guide-caveat">Based on Balance leveling guide patch 7.4, levels 50–57, and your saved level 51. Do not use the level-100 Fire IV rotation yet.</div>`,
-  'Summoner':`<h3>Level 80 summon cycle</h3><div class="flow"><span class="step">Bahamut</span><span class="arrow">→</span><span class="step">demi actions</span><span class="arrow">→</span><span class="step">Ifrit / Titan / Garuda</span><span class="arrow">→</span><span class="step">Phoenix</span><span class="arrow">→</span><span class="step">three primal phases</span><span class="arrow">↻</span></div><p>Spend each elemental attunement before the next phase. Use Energy Drain on cooldown and spend Aetherflow on Fester (or the AoE spender on packs); use Ruin III in gaps. Use Searing Light with party buffs when available.</p><h3>Dungeon AoE and utility</h3><p>For 3+ targets, use Outburst and AoE summon actions. Radiant Aegis is a defensive shield; Resurrection is for recovery.</p><div class="guide-caveat">Balance leveling source patch 7.55, adjusted to level 80: Solar Bahamut and later 90+ actions are not assumed. Confirm demi/primal unlocks in-game.</div>`,
+  'Paladin':`<h3>Single target · repeat this combo</h3><div class="flow"><span class="step">Fast Blade</span><span class="arrow">→</span><span class="step">Riot Blade</span><span class="arrow">→</span><span class="step">Royal Authority</span><span class="arrow">→</span><span class="step">spend Atonement / Divine Might procs</span></div><p>Fast Blade starts the combo; Riot Blade restores MP; Royal Authority finishes it and grants follow-up actions. Use Atonement when its proc appears instead of letting it expire. Fight or Flight is your damage buff: use it regularly, then fit the Requiescat/Confiteor spell sequence into that window. Weave one damaging ability between GCD attacks when it will not delay the next attack.</p><h3>Dungeon AoE · 3+ enemies</h3><p>Use Total Eclipse → Prominence repeatedly; the combo restores MP. Use Holy Circle when its spell proc is active. Keep Iron Will on while tanking. Rotate one defensive cooldown at a time for heavy incoming damage; Hallowed Ground prevents most damage, so use it early on a dangerous pull rather than saving it forever.</p><div class="guide-caveat">Your current tank level was not saved, so upper-level actions may disappear when level-synced. The linked Balance guide is patch 7.4; confirm actions and current tooltips in-game.</div>`,
+  'Warrior':`<h3>Single target · repeat this combo</h3><div class="flow"><span class="step">Heavy Swing</span><span class="arrow">→</span><span class="step">Maim</span><span class="arrow">→</span><span class="step">Storm’s Eye / Storm’s Path</span></div><p>Storm’s Eye refreshes Surging Tempest, your damage buff; Storm’s Path builds Beast Gauge. Use Eye before the buff expires, then Path to build gauge. Spend gauge before it caps, ideally during Inner Release; use the granted Fell Cleaves and finish any highlighted follow-up before it expires. Use Upheaval when ready and avoid sitting at max Infuriate/Onslaught charges.</p><h3>Dungeon AoE · 3+ enemies</h3><p>Use Overpower → Mythril Tempest to hit the group and refresh Surging Tempest; spend gauge with Steel Cyclone when available. Bloodwhetting (or its lower-level Raw Intuition version) reduces damage and heals you while attacking. Keep a separate cooldown ready for the next big hit.</p><div class="guide-caveat">Your current tank level was not saved; use the combo/actions shown by your synced hotbar. Linked Balance guides are patch 7.4 (Dec 2025).</div>`,
+  'Dark Knight':`<h3>Single target · repeat this combo</h3><div class="flow"><span class="step">Hard Slash</span><span class="arrow">→</span><span class="step">Syphon Strike</span><span class="arrow">→</span><span class="step">Souleater</span></div><p>Syphon Strike restores MP; Souleater builds Blood. Keep Darkside active by spending MP with Edge of Shadow, but avoid spending so much that you cannot use The Blackest Night for a planned hit. The Blackest Night is a shield, not a damage button unless it breaks. Spend Blood with Bloodspiller/Delirium actions and use Living Shadow, Salted Earth, and Carve and Spit when ready; line them up with party buffs when practical.</p><h3>Dungeon AoE · 3+ enemies</h3><p>Use Unleash → Stalwart Soul; the combo restores MP and builds Blood. Flood of Shadow spends MP across the group; Abyssal Drain damages and heals. Keep Grit on as the tank and spread mitigation over the pull.</p><div class="guide-caveat">Your current tank level was not saved; high-level actions may be absent when synced. Linked Balance DRK guide is patch 7.5 (Aug 2026).</div>`,
+  'White Mage':`<h3>Level 45 damage loop</h3><div class="flow"><span class="step">Aero</span><span class="arrow">→</span><span class="step">Stone II filler</span><span class="arrow">→</span><span class="step">refresh Aero near expiry</span></div><p>Aero keeps dealing damage after the cast, so refresh it near the end rather than immediately. Stone II is your filler spell. Holy hits a group and stuns briefly; use it on 3+ enemies while the tank gathers a pack.</p><h3>Healing choices · heal damage, then return to damage</h3><p>Regen gives the tank healing over time; Cure II is a direct single-target heal for urgent damage. Medica heals nearby party members; Cure III is stronger when the group is tightly stacked. Benediction is not unlocked until level 50, so it will not be available at your saved level 45. Use healing when needed, not on a fixed rotation.</p><div class="guide-caveat">Saved level 45; the linked Balance leveling guide is patch 7.3. Aero upgrades at 46. Healing choices depend on actual damage and synced actions.</div>`,
+  'Scholar':`<h3>Level 80 damage loop</h3><div class="flow"><span class="step">Biolysis near expiry</span><span class="arrow">→</span><span class="step">Broil III filler</span><span class="arrow">→</span><span class="step">Art of War at 3+ enemies</span></div><p>Biolysis continues damaging the target after you cast it; refresh near its end, not early. Broil III is the single-target filler. Art of War is your close-range group attack. Keep casting while healing is not needed; instant casts help you move or fit an ability between Broils.</p><h3>Aetherflow, fairy, and healing</h3><p>Aetherflow gives three healing/damage resource stacks; spend them before using Aetherflow again or stacks are wasted. Use Sacred Soil before predictable group damage and Excogitation on a tank likely to take damage. If nobody needs a stack-based heal, Energy Drain converts a spare stack into damage. Keep the fairy summoned and use Chain Stratagem with party burst. Resurrection is for recovering a fallen player, not part of the damage loop.</p><div class="guide-caveat">Saved level 80; linked Balance leveling guide is patch 7.4. Healing is encounter-driven; check available actions after level sync.</div>`,
+  'Dragoon':`<h3>Level 80 · alternate these combo paths</h3><div class="flow"><span class="step">True Thrust → Disembowel → Chaos Thrust → Wheeling Thrust → Fang and Claw</span><span class="arrow">↻</span><span class="step">True Thrust → Vorpal Thrust → Full Thrust → Fang and Claw → Wheeling Thrust</span></div><p>Disembowel applies your damage buff; Chaos Thrust applies damage over time (DoT), so refresh it near the end. Full Thrust is the other combo finisher. Use Life Surge on Full Thrust when available. The Wheeling/Fang follow-ups change rear/flank position; do them when safe, but never risk a mechanic to hit a positional.</p><h3>Dungeon AoE · 3+ enemies</h3><p>Use Doom Spike → Sonic Thrust → Coerthan Torment. Use damage buffs and jumps when ready; if you break a combo, continue from the action the game highlights instead of restarting.</p><div class="guide-caveat">Saved level 80; linked Balance leveling source is updated for patch 7.5. Some high-level actions are unavailable below their unlock when synced.</div>`,
+  'Samurai':`<h3>Level 90 · build three Sen, then spend</h3><p>Use combo routes that end in Gekko, Kasha, and Yukikaze to collect three different Sen symbols. Each route also maintains a damage/haste buff. When you have three Sen, use Iaijutsu for Midare Setsugekka and its follow-up; refresh Higanbana near the end of its damage-over-time duration rather than clipping it early.</p><div class="flow"><span class="step">Gekko / Kasha / Yukikaze combo routes</span><span class="arrow">→</span><span class="step">3 Sen → Iaijutsu</span><span class="arrow">→</span><span class="step">spend Kenki before cap</span></div><p>Meikyo Shisui grants combo finishers without the full combo. Kenki is your gauge: spend with Shinten before it caps. Align Ikishoten and Ogi Namikiri/Kaeshi with party burst; Iaijutsu also builds Meditation for Shoha.</p><h3>Dungeon AoE · 3+ enemies</h3><p>Use the area combo and Tenka Goken; spend Kenki with Kyuten when it hits enough targets to be worthwhile.</p><div class="guide-caveat">Saved level 90. The linked Balance SAM guide was last updated in 2025 with no patch label; use this as fundamentals, not a verified 7.58 opener.</div>`,
+  'Black Mage':`<h3>Level 51 · switch between ice and fire</h3><div class="flow"><span class="step">Blizzard III → restore MP in Umbral Ice</span><span class="arrow">→</span><span class="step">Fire III → Astral Fire</span><span class="arrow">→</span><span class="step">cast Fire until MP is low</span><span class="arrow">↻</span></div><p>Blizzard III switches you to ice and rapidly restores MP; Fire III switches you to fire, where Fire deals strong damage but drains MP. Switch back before you run dry. Thunder II keeps a damage-over-time effect on the enemy; refresh near its end. Use Firestarter instant procs when they appear to keep moving or save cast time.</p><h3>Dungeon AoE and movement</h3><p>Against 3+ enemies use Freeze to restore MP, then the available Fire II/Flare sequence. Transpose lets you change elemental stance when you cannot cast the full transition spell. Plan movement around instant procs and mechanics; do not stand in danger to finish a cast.</p><div class="guide-caveat">Saved level 51; linked Balance leveling guide is patch 7.4 (levels 50–57). Fire IV unlocks at 60, so it is intentionally not part of this loop.</div>`,
+  'Summoner':`<h3>Level 80 · cycle demi-summons and elemental phases</h3><div class="flow"><span class="step">Bahamut → use demi actions</span><span class="arrow">→</span><span class="step">Ifrit / Titan / Garuda attunements</span><span class="arrow">→</span><span class="step">Phoenix → elemental phases</span><span class="arrow">↻</span></div><p>Each summon grants a short phase and colored attunement actions. Spend the attunement before starting another phase or it is lost. Ifrit hits hard but has cast/movement constraints; Titan is mobile; Garuda supports quick area damage. Energy Drain gives Aetherflow stacks; spend them on Fester for one target or the AoE spender on packs. Ruin III fills gaps. Use Searing Light with party buffs.</p><h3>Dungeon AoE and recovery</h3><p>Use Outburst and the matching area summon actions on 3+ enemies. Radiant Aegis shields you or an ally; Resurrection is for recovering a fallen party member.</p><div class="guide-caveat">Saved level 80; linked Balance source is patch 7.55. Solar Bahamut and 90+ actions are not assumed. Confirm current synced action names in-game.</div>`,
   'Carpenter':`<h3>Recipe-specific craft sequence</h3><ol><li>Check recipe level, progress and quality requirements, durability, CP, and material quality.</li><li>Use Muscle Memory/Veneration and available Synthesis actions for progress, but do not finish before quality work is done.</li><li>Build quality with Inner Quiet, Innovation, and available Touch actions; protect or restore durability as needed.</li><li>Use Great Strides → Byregot’s Blessing when unlocked and useful, then complete progress safely.</li></ol><p>Carpenter makes lumber, bows, furniture, and wooden tools; Botanist gathers many logs. No single macro fits every recipe.</p><div class="guide-caveat">Your saved crafter levels range 51–64; the exact Carpenter level was not retained. Match macros to recipe, stats, and patch.</div>`,
   'Blacksmith':`<h3>Recipe-specific craft sequence</h3><ol><li>Check recipe progress/quality targets, durability, CP, and materials.</li><li>Use available progress actions without completing the item before quality is done.</li><li>Build quality with Inner Quiet, Innovation, and Touch actions; restore/protect durability when needed.</li><li>Use Great Strides → Byregot’s Blessing when available and useful, then finish with reliable Synthesis.</li></ol><p>Blacksmith makes ingots, weapons, and metal tools. Miner supplies much of the ore; coordinate intermediates with Armorer.</p><div class="guide-caveat">Exact level was not retained; saved crafter levels range 51–64. Any macro must match your crafting stats and the exact recipe.</div>`,
   'Armorer':`<h3>Recipe-specific craft sequence</h3><ol><li>Inspect recipe difficulty, durability, CP, required quality, and materials.</li><li>Build progress without completing the recipe early.</li><li>Raise quality with Inner Quiet, Innovation, and Touch actions; use Waste Not/Master’s Mend only when unlocked and useful.</li><li>Finish quality as needed, then complete progress before durability reaches zero.</li></ol><p>Armorer specializes in plate armor and shields, using metal intermediates often made by Blacksmith.</p><div class="guide-caveat">Exact level was not retained; saved crafter levels range 51–64. There is no safe universal macro for every recipe.</div>`,
@@ -257,38 +280,188 @@ const detailedGuides={
   'Botanist':`<h3>Gathering priorities · level 61</h3><ol><li>Use Truth of Forests and the gathering log to find the correct region and node.</li><li>Check yield, integrity, and boon indicators before spending GP; choose yield actions based on item value and remaining attempts.</li><li>Use Cordials between actions when GP recovery will not be wasted.</li><li>For collectables, toggle Collect before the first attempt and use the collectability actions available at level 61.</li></ol><p>Route logs, plants, and fibers used by Carpenter, Weaver, and Leatherworker; timed nodes reward planning.</p><div class="guide-caveat">Action availability changes with sync. There is no universal sequence for every node and collectable.</div>`,
   'Fisher':`<h3>Target-fish routine · level 51</h3><ol><li>Check the fishing log for location, bait, weather, time window, and prerequisite catches.</li><li>Cast with the correct bait; use bite timing/indicator to choose Precision or Powerful Hookset when available.</li><li>Use Patience when targeting large/collectable fish and the GP cost is worthwhile; select the matching Hookset.</li><li>Use Chum or Mooch only when they help your target; preserve GP and bait for the right window.</li></ol><p>Fishing has no single rotation: the fish’s bite, weather, time, bait, and chain conditions determine the right action.</p><div class="guide-caveat">Based on saved level 51 and the official 7.5 gathering overview. Check target-specific conditions and synced action unlocks.</div>`
 };
+const actionMeanings={
+  'Fast Blade':'Starts Paladin’s single-target combo.',
+  'Riot Blade':'Combo follow-up that restores MP.',
+  'Royal Authority':'Combo finisher that grants follow-up actions.',
+  'Atonement':'Spend the proc granted by Royal Authority before it expires.',
+  'Fight or Flight':'Paladin’s personal damage buff; fit attacks into its window.',
+  'Requiescat':'Starts Paladin’s spell burst; follow with the available Confiteor sequence.',
+  'Confiteor':'Burst spell in the Requiescat sequence.',
+  'Total Eclipse':'Paladin’s area-combo starter.',
+  'Prominence':'Area-combo follow-up that also restores MP.',
+  'Holy Circle':'Paladin’s area spell; use when its proc is available.',
+  'Iron Will':'Tank stance; keep it on when you are responsible for holding enemies.',
+  'Hallowed Ground':'Long-cooldown invulnerability; use before a dangerous hit or pull.',
+  'Shirk':'Transfers some enmity to a party member; usually a planned tank swap.',
+  'Heavy Swing':'Starts Warrior’s combo.',
+  'Maim':'Warrior combo step; continue to the Eye or Path finisher.',
+  'Storm’s Eye':'Combo finisher that refreshes Surging Tempest, your damage buff.',
+  'Storm’s Path':'Combo finisher that builds Beast Gauge.',
+  'Inner Release':'Warrior burst window; spend its granted attacks before it ends.',
+  'Berserk':'Lower-level version of Warrior’s burst buff.',
+  'Upheaval':'Damage ability; use when ready without delaying your combo.',
+  'Onslaught':'Warrior gap-closer; save a charge for movement if needed.',
+  'Overpower':'Warrior area-combo starter.',
+  'Mythril Tempest':'Area-combo follow-up that refreshes Surging Tempest.',
+  'Steel Cyclone':'Spends Beast Gauge to damage nearby enemies.',
+  'Bloodwhetting':'Frequent mitigation and healing during attacks.',
+  'Raw Intuition':'Lower-level version of Bloodwhetting.',
+  'Holmgang':'Warrior’s invulnerability; use before a dangerous hit.',
+  'Fell Cleave':'Spends Beast Gauge for strong single-target damage.',
+  'Hard Slash':'Starts Dark Knight’s combo.',
+  'Syphon Strike':'Combo step that restores MP.',
+  'Souleater':'Combo finisher that builds Blood and restores health.',
+  'Living Shadow':'Summons a shadow that attacks your target; use with damage buffs.',
+  'Salted Earth':'Places a damaging area; target enemies will take its damage.',
+  'Carve and Spit':'Single-target damage cooldown that also restores MP.',
+  'Unleash':'Dark Knight area-combo starter.',
+  'Stalwart Soul':'Area-combo finisher that restores MP and builds Blood.',
+  'Abyssal Drain':'Area damage that also restores health.',
+  'The Blackest Night':'MP-cost shield; time it for incoming damage.',
+  'Living Dead':'Dark Knight’s invulnerability; tell healers when you plan to use it.',
+  'Unmend':'Ranged attack useful for pulling an enemy toward you.',
+  'Aero':'Damage-over-time spell; refresh near its end, not immediately.',
+  'Stone II':'White Mage single-target damage filler.',
+  'Holy':'Area damage with a brief stun; useful while a dungeon group is being gathered.',
+  'Regen':'Healing over time for one ally.',
+  'Cure II':'Direct single-target heal for urgent damage.',
+  'Medica':'Heals nearby party members.',
+  'Cure III':'Strong area heal; best when players are close together.',
+  'Benediction':'Restores one ally to full HP; use for a recovery, not routine topping.',
+  'Aero II':'White Mage’s upgraded damage-over-time spell.',
+  'Biolysis':'Scholar damage-over-time spell; refresh near its end.',
+  'Broil III':'Scholar single-target damage filler.',
+  'Art of War':'Scholar close-range area damage.',
+  'Aetherflow':'Restores Scholar resource stacks; spend existing stacks first.',
+  'Energy Drain':'Converts a spare Aetherflow stack into damage.',
+  'Chain Stratagem':'Party damage-support ability; align with team burst.',
+  'Sacred Soil':'Area mitigation; place before predictable group damage.',
+  'Excogitation':'Prepares a heal on an ally when their HP drops.',
+  'Resurrection':'Revives a fallen party member.',
+  'Disembowel':'Dragoon combo step that applies/refreshes its damage buff.',
+  'Chaos Thrust':'Combo finisher with damage over time; refresh near its end.',
+  'Full Thrust':'Dragoon combo finisher for direct damage.',
+  'Lance Charge':'Dragoon personal damage buff.',
+  'Jump':'Dragoon damage ability; avoid using if its animation would trap you in danger.',
+  'Geirskogul':'Dragoon damage ability; use when ready.',
+  'Doom Spike':'Dragoon area-combo starter.',
+  'True North':'Temporarily removes positional requirements.',
+  'Gekko':'Samurai combo finisher that grants Getsu Sen.',
+  'Kasha':'Samurai combo finisher that grants Ka Sen.',
+  'Yukikaze':'Samurai combo finisher that grants Setsu Sen.',
+  'Meikyo Shisui':'Lets Samurai use combo finishers without completing each combo.',
+  'Ikishoten':'Builds Kenki and enables the Ogi burst action.',
+  'Ogi Namikiri':'Samurai burst attack; use its follow-up before it expires.',
+  'Shoha':'Spends Meditation stacks for damage.',
+  'Iaijutsu':'Spends Sen symbols; choose the resulting attack for the current situation.',
+  'Blizzard III':'Switches Black Mage to Umbral Ice and restores MP.',
+  'Fire III':'Switches Black Mage to Astral Fire for the damage phase.',
+  'Fire':'Black Mage fire-phase filler; it consumes MP quickly.',
+  'Thunder II':'Black Mage area-capable damage-over-time spell.',
+  'Fire IV':'Higher-level Black Mage damage spell; unavailable at the saved level 51.',
+  'Fire II':'Black Mage area-damage spell.',
+  'Flare':'Large Black Mage area attack that spends remaining MP.',
+  'Aethercharge':'Begins Summoner’s demi-summon phase.',
+  'Fester':'Spends an Aetherflow stack for single-target damage.',
+  'Ruin III':'Summoner filler spell between summon actions.',
+  'Radiant Aegis':'Summoner shield; use to reduce incoming damage.',
+  'Veneration':'Crafting buff that increases progress from synthesis actions.',
+  'Innovation':'Crafting buff that improves quality from touch actions.',
+  'Great Strides':'Boosts the next quality action.',
+  'Waste Not':'Reduces durability costs for a limited number of crafting steps.',
+  'Truth of Mountains':'Reveals nearby mining nodes.',
+  'Truth of Forests':'Reveals nearby botany nodes.',
+  'Patience':'Fishing buff for targeting larger fish; costs GP.',
+  'Powerful Hookset':'Hookset for stronger bites.',
+  'Chum':'Fishing action that can make the next bite arrive sooner.'
+};
+const guideDialog=document.getElementById('guide-dialog');
+const guideTitle=document.getElementById('guide-dialog-title');
+const guideRole=document.getElementById('guide-dialog-role');
+const guideLevel=document.getElementById('guide-dialog-level');
+const guideContent=document.getElementById('guide-dialog-content');
+const closeGuide=document.getElementById('guide-dialog-close');
+let guideOpener=null;
+function openGuide(card){
+  const title=card.querySelector('h2').textContent;
+  const guide=detailedGuides[title]||'<p>Use the quick guide and in-game action tooltips as your reference for this job.</p>';
+  guideOpener=card.querySelector('.guide-toggle');
+  guideTitle.textContent=title;
+  guideRole.textContent=card.querySelector('.eyebrow').textContent;
+  guideLevel.textContent=card.querySelector('.level').textContent;
+  guideContent.replaceChildren();
+  const terms=document.createElement('aside');
+  terms.className='guide-terms';
+  terms.innerHTML='<strong>Reading the guide:</strong> GCD means your repeating weapon-skill/spell buttons; oGCD means abilities woven between them. Keep using the next combo action shown, and avoid pressing so many abilities that your next attack is delayed. A DoT keeps dealing damage after its cast; refresh it near expiry. Burst means a short damage-buff window. Crafting CP and gathering GP are separate action resources.';
+  guideContent.append(terms);
+  for(const child of card.children){
+    if(child.classList.contains('card-head')||child.classList.contains('source')||child.classList.contains('guide-toggle'))continue;
+    guideContent.append(child.cloneNode(true));
+  }
+  const actionSet=new Map();
+  for(const action of card.querySelectorAll('.action')){
+    const name=action.innerText.trim();
+    if(name&&!actionSet.has(name))actionSet.set(name,action.querySelector('img'));
+  }
+  if(actionSet.size){
+    const glossary=document.createElement('section');
+    glossary.innerHTML='<h3>Action icons · what they do</h3>';
+    const list=document.createElement('ul');
+    list.className='action-glossary';
+    for(const [name,icon] of actionSet){
+      const item=document.createElement('li');
+      if(icon){const image=icon.cloneNode();image.alt='';item.append(image);}
+      const label=document.createElement('strong');
+      label.textContent=name+': ';
+      const meaning=document.createElement('span');
+      meaning.append(label,document.createTextNode(actionMeanings[name]||'Use as described in the job loop and role notes above.'));
+      item.append(meaning);
+      list.append(item);
+    }
+    glossary.append(list);
+    guideContent.append(glossary);
+  }
+  const guideBody=document.createElement('section');
+  guideBody.className='guide-body';
+  guideBody.innerHTML=guide;
+  guideContent.append(guideBody);
+  const source=card.querySelector('.source');
+  if(source)guideContent.append(source.cloneNode(true));
+  guideDialog.showModal();
+}
+closeGuide.addEventListener('click',()=>guideDialog.close());
+guideDialog.addEventListener('click',event=>{
+  if(event.target===guideDialog)guideDialog.close();
+});
+guideDialog.addEventListener('close',()=>{
+  if(guideOpener&&guideOpener.isConnected)guideOpener.focus();
+});
 for(const card of cards){
   const title=card.querySelector('h2').textContent;
-  const guide=detailedGuides[title];
-  if(!guide)continue;
-  const details=document.createElement('details');
-  details.className='deep-guide';
-  details.id='guide-'+card.dataset.category+'-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-  details.innerHTML='<summary class="guide-toggle">Detailed rotation &amp; play guide</summary><div class="guide-body">'+guide+'</div>';
-  card.append(details);
-  card.tabIndex=0;
-  card.setAttribute('aria-label','Click to open the detailed guide for '+title);
-  card.setAttribute('aria-controls',details.id);
-  card.setAttribute('aria-expanded','false');
+  const actionSearch=[...card.querySelectorAll('.action')].map(action=>{
+    const name=action.innerText.trim();
+    return name+' '+(actionMeanings[name]||'');
+  }).join(' ');
+  card.dataset.guideSearch=((detailedGuides[title]||'').replace(/<[^>]*>/g,' ')+' '+actionSearch).toLowerCase();
+  const button=document.createElement('button');
+  button.className='guide-toggle';
+  button.type='button';
+  button.textContent='Detailed rotation & play guide';
+  button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-controls','guide-dialog');
+  card.append(button);
   card.addEventListener('click',event=>{
-    if(event.target.closest('a,button,input,summary,details'))return;
-    details.open=!details.open;
-    card.setAttribute('aria-expanded',String(details.open));
+    if(event.target.closest('a'))return;
+    openGuide(card);
   });
-  card.addEventListener('keydown',event=>{
-    if(event.target!==card||!(event.key==='Enter'||event.key===' '))return;
-    event.preventDefault();
-    details.open=!details.open;
-    card.setAttribute('aria-expanded',String(details.open));
-  });
-  details.addEventListener('toggle',()=>card.setAttribute('aria-expanded',String(details.open)));
 }
 function filterCards(){
   const query=search.value.trim().toLowerCase();
   let shown=0;
   for(const card of cards){
     const matchesCategory=category==='all'||card.dataset.category===category;
-    const matchesText=!query||card.dataset.search.includes(query)||card.innerText.toLowerCase().includes(query);
+    const matchesText=!query||card.dataset.search.includes(query)||card.dataset.guideSearch.includes(query)||card.innerText.toLowerCase().includes(query);
     card.hidden=!(matchesCategory&&matchesText);
     if(!card.hidden)shown++;
   }
