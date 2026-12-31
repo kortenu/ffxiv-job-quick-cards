@@ -15,6 +15,17 @@ h3{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ac
 p{margin:.35rem 0}
 .lede{max-width:1000px;color:var(--muted);font-size:1.04rem}
 .callout{border:1px solid #615231;background:#292518;color:#f6e9bf;border-radius:12px;padding:14px 18px;margin-top:18px;max-width:1320px}
+.profile-panel{max-width:var(--content-width);border-color:#41675f;background:#17211f;color:var(--text)}
+.profile-panel h2{font-size:1.25rem;margin:0 0 4px}
+.profile-panel p{color:#d5e3df}
+.profile-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:14px 0}
+.profile-fields label{display:grid;gap:5px;font-size:.9rem;font-weight:650}
+.profile-fields input{width:100%;min-width:0}
+.profile-actions{display:flex;flex-wrap:wrap;gap:9px}
+.profile-actions button{border-radius:9px}
+#profile-status{min-height:1.5em;margin-top:10px;font-size:.9rem}
+#profile-status[data-state="error"]{color:#ffb7a8}
+#profile-status[data-state="success"]{color:var(--accent)}
 .controls{position:sticky;top:0;z-index:5;background:#111318eF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:12px 22px}
 .control-inner{max-width:var(--content-width);margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 input{background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text);font:inherit;padding:10px 12px;min-width:min(290px,100%);flex:1}
@@ -85,7 +96,26 @@ footer{max-width:var(--content-width);margin:0 auto;padding:0 36px 36px;color:va
   <h1>FFXIV Job Quick Cards</h1>
   <p class="lede">Fast reminders for the jobs on this character: combat loops, role priorities, and key tank placements. These are rotation priorities—not frame-perfect openers or a substitute for level-synced tooltips.</p>
   <div class="callout"><strong>Patch and level note:</strong> this profile was last reviewed around patch 7.58. The newest Balance pages found range from 7.3 to 7.55; Square Enix’s crafting/gathering overview is marked 7.5. Use the actions available at your synced level. The tank level was not in the saved profile notes, and crafter levels ranged 51–64.</div>
-  <div class="callout"><strong>Update the guide as you level:</strong> this is a static offline file; it does not read your game data or update itself. Send me the new job levels (or your public Lodestone profile link) and say “refresh my job cards.” I can re-check the current guides and update this file. You only need to report jobs whose levels changed.</div>
+  <div class="callout"><strong>Level sync vs. guide updates:</strong> once a Worker is configured below, job levels can refresh from Lodestone and stay saved in this browser. Rotation advice and patch notes are curated separately; they do not change automatically when a profile or game patch changes.</div>
+  <section class="callout profile-panel" aria-labelledby="profile-heading">
+    <h2 id="profile-heading">Character level sync</h2>
+    <p>Use a public Lodestone character link to refresh job levels. The profile and last-loaded levels are saved only in this browser; never enter your Square Enix password. When configured, levels refresh on page open at most once every six hours.</p>
+    <div class="profile-fields">
+      <label for="lodestone-profile">Lodestone character link
+        <input id="lodestone-profile" type="url" value="https://na.finalfantasyxiv.com/lodestone/character/20546624/" autocomplete="url">
+      </label>
+      <label for="lodestone-worker">Sync service URL
+        <input id="lodestone-worker" type="url" placeholder="https://your-worker.workers.dev" autocomplete="url">
+      </label>
+    </div>
+    <div class="profile-actions">
+      <button type="button" id="save-profile">Save on this browser</button>
+      <button type="button" id="refresh-profile">Refresh job levels</button>
+      <button type="button" id="clear-profile">Reset to default profile</button>
+    </div>
+    <p id="profile-status" role="status" aria-live="polite">Default profile: Ira Moonshield (Cactuar). Set up the free sync Worker to enable automatic Lodestone refresh.</p>
+    <a href="https://github.com/kortenu/ffxiv-job-quick-cards/blob/main/worker/README.md">Worker setup instructions</a>
+  </section>
 </header>
 <nav class="controls" aria-label="Job filters">
   <div class="control-inner">
@@ -383,6 +413,7 @@ const guideLevel=document.getElementById('guide-dialog-level');
 const guideContent=document.getElementById('guide-dialog-content');
 const closeGuide=document.getElementById('guide-dialog-close');
 let guideOpener=null;
+let profileSnapshot=null;
 function openGuide(card){
   const title=card.querySelector('h2').textContent;
   const guide=detailedGuides[title]||'<p>Use the quick guide and in-game action tooltips as your reference for this job.</p>';
@@ -395,6 +426,13 @@ function openGuide(card){
   terms.className='guide-terms';
   terms.innerHTML='<strong>Reading the guide:</strong> GCD means your repeating weapon-skill/spell buttons; oGCD means abilities woven between them. Keep using the next combo action shown, and avoid pressing so many abilities that your next attack is delayed. A DoT keeps dealing damage after its cast; refresh it near expiry. Burst means a short damage-buff window. Crafting CP and gathering GP are separate action resources.';
   guideContent.append(terms);
+  if(profileSnapshot&&Object.prototype.hasOwnProperty.call(profileSnapshot.jobs,title)){
+    const level=profileSnapshot.jobs[title];
+    const note=document.createElement('aside');
+    note.className='guide-terms';
+    note.textContent=`Lodestone level: ${level===null?'not unlocked':level}. Profile refresh updates this level and badge only; rotation advice is maintained separately and may describe actions unavailable at your current level sync.`;
+    guideContent.append(note);
+  }
   for(const child of card.children){
     if(child.classList.contains('card-head')||child.classList.contains('source')||child.classList.contains('guide-toggle'))continue;
     guideContent.append(child.cloneNode(true));
@@ -473,6 +511,162 @@ for(const button of buttons)button.addEventListener('click',()=>{
   for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
   filterCards();
 });
+const profileInput=document.getElementById('lodestone-profile');
+const workerInput=document.getElementById('lodestone-worker');
+const profileStatus=document.getElementById('profile-status');
+const saveProfileButton=document.getElementById('save-profile');
+const refreshProfileButton=document.getElementById('refresh-profile');
+const clearProfileButton=document.getElementById('clear-profile');
+const defaultProfileUrl='https://na.finalfantasyxiv.com/lodestone/character/20546624/';
+const profileStorageKey='ffxiv-job-quick-cards.profile.v1';
+const workerStorageKey='ffxiv-job-quick-cards.worker.v1';
+const dataStorageKey='ffxiv-job-quick-cards.levels.v1';
+const refreshInterval=6*60*60*1000;
+function setProfileStatus(message,state=''){
+  profileStatus.textContent=message;
+  profileStatus.dataset.state=state;
+}
+function parseProfileUrl(value){
+  try{
+    const url=new URL(value.trim());
+    if(url.protocol!=='https:'||! /^(na|eu|fr|de|jp)\.finalfantasyxiv\.com$/.test(url.hostname)||url.username||url.password)return null;
+    const match=url.pathname.match(/^\/lodestone\/character\/(\d+)(?:\/|$)/);
+    if(!match)return null;
+    return {id:match[1],region:url.hostname.split('.')[0],url:`https://${url.hostname}/lodestone/character/${match[1]}/`};
+  }catch{return null;}
+}
+function parseWorkerUrl(value){
+  if(!value.trim())return '';
+  try{
+    const url=new URL(value.trim());
+    const local=url.protocol==='http:'&&(url.hostname==='localhost'||url.hostname==='127.0.0.1');
+    if((url.protocol!=='https:'&&!local)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)return null;
+    return url.origin;
+  }catch{return null;}
+}
+function applyProfileData(data){
+  profileSnapshot=data;
+  for(const card of cards){
+    const title=card.querySelector('h2').textContent;
+    if(!Object.prototype.hasOwnProperty.call(data.jobs,title))continue;
+    const level=data.jobs[title];
+    card.dataset.syncedLevel=level===null?'':String(level);
+    card.querySelector('.level').textContent=level===null?'Not unlocked':`Lv. ${level}`;
+  }
+  const fetched=new Date(data.fetchedAt);
+  const fetchedLabel=Number.isNaN(fetched.getTime())?'recently':fetched.toLocaleString();
+  const world=data.character.world?` · ${data.character.world}`:'';
+  setProfileStatus(`Levels refreshed for ${data.character.name}${world} on ${fetchedLabel}. Saved in this browser.`, 'success');
+}
+function saveProfileSettings(){
+  const profile=parseProfileUrl(profileInput.value);
+  if(!profile){
+    setProfileStatus('Enter a public Lodestone character URL, such as https://na.finalfantasyxiv.com/lodestone/character/12345678/.','error');
+    return null;
+  }
+  const workerUrl=parseWorkerUrl(workerInput.value);
+  if(workerUrl===null){
+    setProfileStatus('Enter the base HTTPS URL of your deployed Worker, with no path, query, or credentials.','error');
+    return null;
+  }
+  try{
+    const previous=parseProfileUrl(localStorage.getItem(profileStorageKey)||'');
+    if(previous&&previous.id!==profile.id){
+      localStorage.removeItem(dataStorageKey);
+      profileSnapshot=null;
+      for(const card of cards){
+        delete card.dataset.syncedLevel;
+        card.querySelector('.level').textContent=card.dataset.defaultLevel;
+      }
+    }
+    profileInput.value=profile.url;
+    localStorage.setItem(profileStorageKey,profile.url);
+    if(workerUrl)localStorage.setItem(workerStorageKey,workerUrl);
+    else localStorage.removeItem(workerStorageKey);
+    return {profile,workerUrl};
+  }catch(error){
+    setProfileStatus(`Could not save settings in this browser: ${error.message}`,'error');
+    return null;
+  }
+}
+async function refreshProfileLevels(){
+  const settings=saveProfileSettings();
+  if(!settings)return;
+  if(!settings.workerUrl){
+    setProfileStatus('Profile saved. Add your deployed Worker URL to enable Lodestone level refresh.','error');
+    return;
+  }
+  refreshProfileButton.disabled=true;
+  setProfileStatus('Reading public job levels from Lodestone…');
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+    const apiUrl=new URL('/api/character',settings.workerUrl);
+    apiUrl.searchParams.set('characterId',settings.profile.id);
+    apiUrl.searchParams.set('region',settings.profile.region);
+    const response=await fetch(apiUrl,{headers:{Accept:'application/json'},signal:controller.signal});
+    let data;
+    try{data=await response.json();}
+    catch{throw new Error('The sync service returned an unreadable response.');}
+    if(!response.ok)throw new Error(data.error||`The sync service returned HTTP ${response.status}.`);
+    if(data.character?.id!==settings.profile.id||!data.jobs||typeof data.jobs!=='object'||!data.fetchedAt){
+      throw new Error('The sync service response did not contain this character’s job levels.');
+    }
+    for(const level of Object.values(data.jobs)){
+      if(level!==null&&(!Number.isInteger(level)||level<1||level>150))throw new Error('The sync service returned an invalid job level.');
+    }
+    localStorage.setItem(dataStorageKey,JSON.stringify(data));
+    applyProfileData(data);
+  }catch(error){
+    const message=error.name==='AbortError'?'The Lodestone refresh timed out.':error.message;
+    setProfileStatus(`Refresh failed: ${message} The last saved levels were kept.`, 'error');
+  }finally{
+    clearTimeout(timeout);
+    refreshProfileButton.disabled=false;
+  }
+}
+for(const card of cards)card.dataset.defaultLevel=card.querySelector('.level').textContent;
+saveProfileButton.addEventListener('click',()=>{
+  const settings=saveProfileSettings();
+  if(settings)setProfileStatus(settings.workerUrl?'Profile and sync service saved in this browser.':'Profile saved. Add your deployed Worker URL to enable automatic refresh.');
+});
+refreshProfileButton.addEventListener('click',refreshProfileLevels);
+clearProfileButton.addEventListener('click',()=>{
+  profileInput.value=defaultProfileUrl;
+  try{
+    localStorage.setItem(profileStorageKey,defaultProfileUrl);
+    localStorage.removeItem(dataStorageKey);
+    profileSnapshot=null;
+    for(const card of cards){
+      delete card.dataset.syncedLevel;
+      card.querySelector('.level').textContent=card.dataset.defaultLevel;
+    }
+    setProfileStatus('Reset to the default Ira Moonshield profile. Refresh job levels to load the current Lodestone data.');
+  }catch(error){
+    setProfileStatus(`Could not reset saved profile: ${error.message}`,'error');
+  }
+});
+try{
+  const savedProfile=localStorage.getItem(profileStorageKey);
+  profileInput.value=savedProfile||defaultProfileUrl;
+  if(!savedProfile)localStorage.setItem(profileStorageKey,defaultProfileUrl);
+  workerInput.value=localStorage.getItem(workerStorageKey)||'';
+  const cached=localStorage.getItem(dataStorageKey);
+  if(cached){
+    const data=JSON.parse(cached);
+    const selected=parseProfileUrl(profileInput.value);
+    if(selected&&data.character?.id===selected.id&&data.jobs&&data.fetchedAt)applyProfileData(data);
+    else localStorage.removeItem(dataStorageKey);
+  }
+  if(workerInput.value){
+    const lastSync=profileSnapshot?Date.parse(profileSnapshot.fetchedAt):0;
+    if(!Number.isFinite(lastSync)||Date.now()-lastSync>refreshInterval)refreshProfileLevels();
+  }else if(!profileSnapshot){
+    setProfileStatus('Default profile: Ira Moonshield (Cactuar). Add a deployed Worker URL, then choose Refresh job levels to sync.');
+  }
+}catch(error){
+  setProfileStatus(`Browser storage could not be read or written: ${error.message}`,'error');
+}
 </script>
 </body>
 </html>
