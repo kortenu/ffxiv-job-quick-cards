@@ -24,7 +24,7 @@ Cloudflare documents SQLite-backed Durable Objects as available on Workers Free.
    ```
 
 5. Follow Wrangler’s browser authorization prompts, select your Cloudflare account, and use the free `workers.dev` subdomain. The first deployment creates the SQLite Durable Object needed for the daily limit.
-6. The public job-card site uses the project’s shared Worker by default, so visitors do not need to deploy one or enter a URL. This repository’s default is `https://ffxiv-job-quick-cards-lodestone.ffxiv-job-quick-cards.workers.dev`; if you deploy a replacement for the public site, update the default URL in `index.html`. All callers share this Worker’s Free daily quotas and 24-refresh-per-character-and-region rolling limit. Players can enter their own Worker URL or leave the field blank and save to disable sync.
+6. The public job-card site uses the project’s shared Worker automatically, so visitors do not need to deploy or configure one. All callers share this Worker’s Free daily quotas and 24-refresh-per-character-and-region rolling limit. If you deploy a replacement, update `defaultWorkerUrl` in `index.html`. The endpoint must be included in the public page and is discoverable from its source and browser network traffic; it is not a secret.
 
 The Worker only allows browser requests from this GitHub Pages site and the documented local development origins. It caches Lodestone responses at the edge for up to one hour. The public character ID is sent to the Worker only when the player refreshes; the saved profile link and returned level data remain in that browser’s local storage. The rate limit is per character and region, not per IP; it prevents repeated refreshes of one profile but is not a global cap across every possible character ID.
 
