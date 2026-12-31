@@ -4,18 +4,37 @@ import worker, { CharacterRefreshLimiter, parseLodestoneProfile } from './src/in
 
 function limiterBinding(decision) {
   let requestedKey;
+  let calls = 0;
   return {
     get key() { return requestedKey; },
+    get calls() { return calls; },
     idFromName(key) {
       requestedKey = key;
       return key;
     },
     get() {
       return {
-        fetch: async () => new Response(JSON.stringify(decision), {
-          headers: { 'Content-Type': 'application/json' }
-        })
+        fetch: async () => {
+          calls++;
+          return new Response(JSON.stringify(decision), {
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
       };
+    }
+  };
+}
+
+function clientRateLimitBinding(decision = { success: true }) {
+  let requestedKey;
+  let calls = 0;
+  return {
+    get key() { return requestedKey; },
+    get calls() { return calls; },
+    limit: async ({ key }) => {
+      requestedKey = key;
+      calls++;
+      return decision;
     }
   };
 }
@@ -80,7 +99,10 @@ test('rejects an invalid character ID without requesting Lodestone', async () =>
   let calls = 0;
   globalThis.fetch = async () => { calls++; throw new Error('Unexpected upstream request'); };
   try {
-    const response = await worker.fetch(new Request('https://worker.test/api/character?characterId=abc'));
+    const response = await worker.fetch(new Request(
+      'https://worker.test/api/character?characterId=abc',
+      { headers: { Origin: 'https://kortenu.github.io', 'CF-Connecting-IP': '203.0.113.4' } }
+    ), { CLIENT_RATE_LIMITER: clientRateLimitBinding() });
     assert.equal(response.status, 400);
     assert.equal(calls, 0);
   } finally {
@@ -96,10 +118,11 @@ test('returns parsed profile data with app CORS headers', async () => {
     return new Response(profileHtml(), { status: 200 });
   };
   const env = { CHARACTER_REFRESH_LIMITER: limiterBinding({ allowed: true, remaining: 23 }) };
+  env.CLIENT_RATE_LIMITER = clientRateLimitBinding();
   try {
     const response = await worker.fetch(new Request(
       'https://worker.test/api/character?characterId=12345&region=eu',
-      { headers: { Origin: 'https://kortenu.github.io' } }
+      { headers: { Origin: 'https://kortenu.github.io', 'CF-Connecting-IP': '203.0.113.5' } }
     ), env);
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -110,6 +133,7 @@ test('returns parsed profile data with app CORS headers', async () => {
     assert.ok(data.fetchedAt);
     assert.equal(requestedUrl, 'https://eu.finalfantasyxiv.com/lodestone/character/12345/class_job/');
     assert.equal(env.CHARACTER_REFRESH_LIMITER.key, 'eu:12345');
+    assert.equal(env.CLIENT_RATE_LIMITER.key, '203.0.113.5');
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -119,17 +143,21 @@ test('rejects refreshes over the limit without fetching Lodestone', async () => 
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => { calls++; throw new Error('Unexpected upstream request'); };
+  const env = {
+    CHARACTER_REFRESH_LIMITER: limiterBinding({ allowed: false, retryAfterSeconds: 3600 }),
+    CLIENT_RATE_LIMITER: clientRateLimitBinding()
+  };
   try {
     const response = await worker.fetch(new Request(
-      'https://worker.test/api/character?characterId=12345&region=na'
-    ), {
-      CHARACTER_REFRESH_LIMITER: limiterBinding({ allowed: false, retryAfterSeconds: 3600 })
-    });
+      'https://worker.test/api/character?characterId=12345&region=na',
+      { headers: { Origin: 'https://kortenu.github.io', 'CF-Connecting-IP': '203.0.113.6' } }
+    ), env);
     const data = await response.json();
     assert.equal(response.status, 429);
     assert.equal(response.headers.get('Retry-After'), '3600');
     assert.equal(data.retryAfterSeconds, 3600);
     assert.equal(calls, 0);
+    assert.equal(env.CHARACTER_REFRESH_LIMITER.calls, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -141,8 +169,9 @@ test('rejects unsupported Lodestone regions without requesting upstream', async 
   globalThis.fetch = async () => { calls++; throw new Error('Unexpected upstream request'); };
   try {
     const response = await worker.fetch(new Request(
-      'https://worker.test/api/character?characterId=12345&region=evil.example'
-    ));
+      'https://worker.test/api/character?characterId=12345&region=evil.example',
+      { headers: { Origin: 'https://kortenu.github.io', 'CF-Connecting-IP': '203.0.113.7' } }
+    ), { CLIENT_RATE_LIMITER: clientRateLimitBinding() });
     assert.equal(response.status, 400);
     assert.equal(calls, 0);
   } finally {
@@ -156,4 +185,39 @@ test('rejects browser origins outside the app and local development', async () =
     { headers: { Origin: 'https://example.com' } }
   ));
   assert.equal(response.status, 403);
+});
+
+test('rejects requests without an allowed browser origin', async () => {
+  const clientRateLimiter = clientRateLimitBinding();
+  const response = await worker.fetch(new Request(
+    'https://worker.test/api/character?characterId=12345'
+  ), { CLIENT_RATE_LIMITER: clientRateLimiter });
+  assert.equal(response.status, 403);
+  assert.equal(clientRateLimiter.calls, 0);
+});
+
+test('rate limits a client IP before Durable Object or Lodestone requests', async () => {
+  const originalFetch = globalThis.fetch;
+  let upstreamCalls = 0;
+  globalThis.fetch = async () => { upstreamCalls++; throw new Error('Unexpected upstream request'); };
+  const refreshLimiter = limiterBinding({ allowed: true, remaining: 23 });
+  const clientRateLimiter = clientRateLimitBinding({ success: false });
+  try {
+    const response = await worker.fetch(new Request(
+      'https://worker.test/api/character?characterId=12345',
+      { headers: { Origin: 'https://kortenu.github.io', 'CF-Connecting-IP': '203.0.113.8' } }
+    ), {
+      CHARACTER_REFRESH_LIMITER: refreshLimiter,
+      CLIENT_RATE_LIMITER: clientRateLimiter
+    });
+    const data = await response.json();
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get('Retry-After'), '60');
+    assert.match(data.error, /Too many requests/);
+    assert.equal(clientRateLimiter.key, '203.0.113.8');
+    assert.equal(refreshLimiter.calls, 0);
+    assert.equal(upstreamCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
