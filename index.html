@@ -71,6 +71,12 @@ kbd{font:600 .77rem ui-monospace,Consolas,monospace;background:#11151b;border:1p
 .guide-modal-content .guide-body .step{font-size:.93rem}
 .guide-terms{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#171a21;color:#e2e5eb}
 .guide-terms strong{color:var(--accent)}
+.leveling-section{margin:20px 0;padding:18px;border:1px solid #41675f;border-radius:12px;background:#17211f}
+.leveling-section h3{margin:0 0 10px}
+.leveling-section p,.leveling-section li{color:#e2e5eb}
+.leveling-section ul{margin:8px 0 12px}
+.leveling-status{color:var(--accent)!important;font-weight:700}
+.leveling-sources{margin-top:12px;color:var(--muted);font-size:.82rem}
 .action-glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:8px 18px;padding:0;list-style:none}
 .action-glossary li{display:flex;align-items:center;gap:7px;margin:0}
 .action-glossary li>span{min-width:0}
@@ -95,7 +101,7 @@ footer{max-width:var(--content-width);margin:0 auto;padding:0 36px 36px;color:va
   <div class="eyebrow">Switch-job field reference · 20 unlocked jobs</div>
   <h1>FFXIV Job Quick Cards</h1>
   <p class="lede">Fast reminders for the jobs on this character: combat loops, role priorities, and key tank placements. These are rotation priorities—not frame-perfect openers or a substitute for level-synced tooltips.</p>
-  <div class="callout"><strong>Patch and level note:</strong> this profile was last reviewed around patch 7.58. The newest Balance pages found range from 7.3 to 7.55; Square Enix’s crafting/gathering overview is marked 7.5. Use the actions available at your synced level. The tank level was not in the saved profile notes, and crafter levels ranged 51–64.</div>
+  <div class="callout"><strong>Patch and level note:</strong> this guide was last reviewed around patch 7.58. Linked sources have mixed patch dates, so use the actions available at your synced level. Crafter and gatherer leveling notes use the latest Lodestone levels saved in this browser.</div>
   <div class="callout"><strong>Level sync vs. guide updates:</strong> the shared sync service can refresh job levels from Lodestone and save them in this browser. Rotation advice and patch notes are curated separately; they do not change automatically when a profile or game patch changes.</div>
   <section class="callout profile-panel" aria-labelledby="profile-heading">
     <h2 id="profile-heading">Character level sync</h2>
@@ -410,9 +416,134 @@ const guideContent=document.getElementById('guide-dialog-content');
 const closeGuide=document.getElementById('guide-dialog-close');
 let guideOpener=null;
 let profileSnapshot=null;
+const levelingSearchTerms='leveling progression cosmic exploration stellar missions firmament collectable collectables collectable appraiser inscrutable tastes custom deliveries zhloe idyllshire weekly allowance grand company leves ocean fishing';
+function getGuideJobLevel(card,title){
+  if(profileSnapshot&&Object.prototype.hasOwnProperty.call(profileSnapshot.jobs,title)){
+    return {synced:true,level:profileSnapshot.jobs[title]};
+  }
+  if(Object.prototype.hasOwnProperty.call(card.dataset,'syncedLevel')){
+    const value=card.dataset.syncedLevel;
+    return {synced:true,level:value===''?null:Number(value)};
+  }
+  return {synced:false,level:null};
+}
+function getCurrentGuideMarkup(card,title){
+  let markup=detailedGuides[title]||'<p>Use the quick guide and in-game action tooltips as your reference for this job.</p>';
+  if(card.dataset.category==='craft'){
+    markup=markup.replace(/<div class="guide-caveat">[\s\S]*?<\/div>/,'<div class="guide-caveat">Use the synced level for action availability. Crafting sequences and macros must match the exact recipe, gear, and stats.</div>');
+  }else if(card.dataset.category==='gather'){
+    markup=markup
+      .replace(/ · level \d+/g,' · use actions for your synced level')
+      .replace(/available at level \d+/g,'available at your synced level')
+      .replace(/<div class="guide-caveat">[\s\S]*?<\/div>/,'<div class="guide-caveat">Action availability and thresholds vary with level sync and the selected item. Use the gathering log for its node conditions.</div>');
+  }
+  return markup;
+}
+function appendLevelingGuide(card,title){
+  const category=card.dataset.category;
+  if(category!=='craft'&&category!=='gather')return;
+  const job=getGuideJobLevel(card,title);
+  const section=document.createElement('section');
+  section.className='leveling-section';
+  const heading=document.createElement('h3');
+  heading.textContent='Leveling & progression';
+  section.append(heading);
+
+  const status=document.createElement('p');
+  status.className='leveling-status';
+  if(!job.synced){
+    status.textContent='Level not synced · refresh your Lodestone profile for level-specific notes.';
+  }else if(job.level===null){
+    status.textContent='This job is not unlocked on the synced character.';
+  }else{
+    status.textContent=`Current synced level: ${job.level}.`;
+  }
+  section.append(status);
+
+  const cosmic=document.createElement('p');
+  const cosmicLabel=document.createElement('strong');
+  cosmicLabel.textContent='Recommended route: Cosmic Exploration. ';
+  cosmic.append(cosmicLabel,document.createTextNode('From level 10 to 100, Stellar Missions scale to your class and provide mission materials. Open the Exotablet, select Stellar Missions, choose a mission for this job, and follow its objectives with the mission-specific log. Aim for Gold rank for the best reward.'));
+  section.append(cosmic);
+
+  const unlock=document.createElement('p');
+  unlock.append(document.createTextNode('Unlock: complete Endwalker, then take '));
+  const unlockQuest=document.createElement('strong');
+  unlockQuest.textContent='A Cosmic Homecoming';
+  unlock.append(unlockQuest,document.createTextNode(' from Namingway in Old Sharlayan (12.6, 13.6) while on a level 10+ crafter or gatherer.'));
+  section.append(unlock);
+
+  if(category==='craft'){
+    const craftNote=document.createElement('p');
+    craftNote.textContent='For crafting missions, use the Cosmic Crafting Log and the items in the mission Cosmopouch; you do not need to buy or gather recipe materials.';
+    section.append(craftNote);
+  }else if(title==='Fisher'){
+    const fisherNote=document.createElement('p');
+    fisherNote.textContent='If you want a non-Cosmic alternative, Ocean Fishing, class quests, and convenient leves are separate Fisher leveling options.';
+    section.append(fisherNote);
+  }else{
+    const gatherNote=document.createElement('p');
+    gatherNote.textContent='For gathering missions, use the mission instructions and gathering log. Miner and Botanist can also gather materials useful to your crafters.';
+    section.append(gatherNote);
+  }
+
+  const fallback=document.createElement('p');
+  const fallbackLabel=document.createElement('strong');
+  fallbackLabel.textContent='If Cosmic Exploration is locked: ';
+  fallback.append(fallbackLabel,document.createTextNode(category==='craft'
+    ?'use class quests, daily Grand Company supply turn-ins, and leves; the Firmament is another option from levels 20–80 if unlocked.'
+    :'use class quests, collectables from level 50 after their unlock, and leves; the Firmament/Diadem is another option from levels 20–80 if unlocked.'));
+  section.append(fallback);
+
+  const collectables=document.createElement('p');
+  if(job.synced&&job.level!==null&&job.level>=50){
+    collectables.textContent='Collectables are also available after Inscrutable Tastes (level 50). Turn eligible items in at an unlocked Collectable Appraiser; this is separate from Custom Delivery allowances.';
+  }else{
+    collectables.textContent='At level 50, Inscrutable Tastes unlocks regular collectables. These turn-ins are separate from Custom Delivery allowances; Idyllshire’s appraiser requires a level-60 unlock.';
+  }
+  section.append(collectables);
+
+  const deliveries=document.createElement('p');
+  if(!job.synced){
+    deliveries.textContent='From level 60, unlocked Custom Delivery clients can award job XP and scrips. The character-wide limit is 12 per week, with at most 6 to one client.';
+  }else if(job.level===null){
+    deliveries.textContent='After unlocking this job and reaching level 60, Custom Deliveries can award job XP and scrips. The character-wide limit is 12 per week, with at most 6 to one client.';
+  }else if(job.level>=60){
+    deliveries.textContent='Weekly option: if you have unlocked a Custom Delivery client, deliveries can award job XP and scrips. The character-wide limit is 12 per week, with at most 6 to one client.';
+  }else{
+    deliveries.textContent='Unlock at level 60: Custom Deliveries (including Zhloe in Idyllshire, after Arms Wide Open) use up to 12 allowances per character each week, with at most 6 per client. This job is not eligible yet.';
+  }
+  section.append(deliveries);
+
+  const caveat=document.createElement('p');
+  caveat.className='guide-caveat';
+  caveat.textContent='Leveling notes reviewed January 2027. Cosmic Exploration requires Endwalker progression; confirm mission requirements and current rewards in-game.';
+  section.append(caveat);
+
+  const sources=document.createElement('div');
+  sources.className='leveling-sources';
+  sources.append(document.createTextNode('Sources: '));
+  const sourceLinks=[
+    ['Official Cosmic Exploration','https://na.finalfantasyxiv.com/lodestone/cosmic_exploration/'],
+    ['Cosmic Exploration details','https://ffxiv.consolegameswiki.com/wiki/Cosmic_Exploration'],
+    ['Collectables','https://ffxiv.consolegameswiki.com/wiki/Collectables'],
+    ['Custom Deliveries','https://ffxiv.consolegameswiki.com/wiki/Custom_Deliveries']
+  ];
+  sourceLinks.forEach(([label,url],index)=>{
+    if(index)sources.append(document.createTextNode(' · '));
+    const link=document.createElement('a');
+    link.href=url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent=label;
+    sources.append(link);
+  });
+  section.append(sources);
+  guideContent.append(section);
+}
 function openGuide(card){
   const title=card.querySelector('h2').textContent;
-  const guide=detailedGuides[title]||'<p>Use the quick guide and in-game action tooltips as your reference for this job.</p>';
+  const guide=getCurrentGuideMarkup(card,title);
   guideOpener=card.querySelector('.guide-toggle');
   guideTitle.textContent=title;
   guideRole.textContent=card.querySelector('.eyebrow').textContent;
@@ -431,8 +562,25 @@ function openGuide(card){
   }
   for(const child of card.children){
     if(child.classList.contains('card-head')||child.classList.contains('source')||child.classList.contains('guide-toggle'))continue;
-    guideContent.append(child.cloneNode(true));
+    const clone=child.cloneNode(true);
+    if(card.dataset.category==='craft'||card.dataset.category==='gather'){
+      const walker=document.createTreeWalker(clone,NodeFilter.SHOW_TEXT);
+      let textNode;
+      while((textNode=walker.nextNode())){
+        textNode.nodeValue=textNode.nodeValue.replace(/\*?Last profile notes put crafters between levels 51–64;[^.]*\./g,'Level-specific actions use the synced job level.');
+      }
+      const caveats=[];
+      if(clone.matches('.guide-caveat'))caveats.push(clone);
+      caveats.push(...clone.querySelectorAll('.guide-caveat'));
+      for(const note of caveats){
+        if(/profile|saved level|level range/i.test(note.textContent)){
+          note.textContent='This is a flexible job guide; use your synced level for action availability.';
+        }
+      }
+    }
+    guideContent.append(clone);
   }
+  appendLevelingGuide(card,title);
   const actionSet=new Map();
   for(const action of card.querySelectorAll('.action')){
     const name=action.innerText.trim();
@@ -461,7 +609,17 @@ function openGuide(card){
   guideBody.innerHTML=guide;
   guideContent.append(guideBody);
   const source=card.querySelector('.source');
-  if(source)guideContent.append(source.cloneNode(true));
+  if(source){
+    const sourceCopy=source.cloneNode(true);
+    if(card.dataset.category==='craft'||card.dataset.category==='gather'){
+      const walker=document.createTreeWalker(sourceCopy,NodeFilter.SHOW_TEXT);
+      let textNode;
+      while((textNode=walker.nextNode())){
+        textNode.nodeValue=textNode.nodeValue.replace(/\*?Last profile notes put crafters between levels 51–64;[^.]*\./g,'Level-specific actions use the synced job level.');
+      }
+    }
+    guideContent.append(sourceCopy);
+  }
   guideDialog.showModal();
 }
 closeGuide.addEventListener('click',()=>guideDialog.close());
@@ -477,7 +635,7 @@ for(const card of cards){
     const name=action.innerText.trim();
     return name+' '+(actionMeanings[name]||'');
   }).join(' ');
-  card.dataset.guideSearch=((detailedGuides[title]||'').replace(/<[^>]*>/g,' ')+' '+actionSearch).toLowerCase();
+  card.dataset.guideSearch=((detailedGuides[title]||'').replace(/<[^>]*>/g,' ')+' '+actionSearch+' '+(card.dataset.category==='craft'||card.dataset.category==='gather'?levelingSearchTerms:'')).toLowerCase();
   const button=document.createElement('button');
   button.className='guide-toggle';
   button.type='button';
