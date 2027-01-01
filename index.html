@@ -61,6 +61,10 @@ kbd{font:600 .77rem ui-monospace,Consolas,monospace;background:#11151b;border:1p
 .guide-modal-title{margin:0;font-size:1.4rem}
 .guide-modal-meta{display:flex;align-items:center;gap:10px;margin-top:4px;color:var(--muted);font-size:.9rem}
 .guide-close{flex:none}
+.guide-tabs{display:flex;gap:8px;padding:10px 22px;border-bottom:1px solid var(--line);background:#1b1e26}
+.guide-tabs[hidden],.guide-tab-panel[hidden]{display:none}
+.guide-tabs [role="tab"]{border-radius:9px;padding:7px 14px}
+.guide-tabs [role="tab"][aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:#172d2b}
 .guide-modal-content{container-type:inline-size;flex:1;min-height:0;overflow:auto;padding:22px}
 .guide-modal-content .source{margin-bottom:16px}
 .guide-modal-content .guide-body{border-top:1px solid var(--line);padding-top:18px}
@@ -69,6 +73,11 @@ kbd{font:600 .77rem ui-monospace,Consolas,monospace;background:#11151b;border:1p
 .guide-modal-content .guide-body p,.guide-modal-content .guide-body li{color:#e2e5eb}
 .guide-modal-content .guide-body .flow{margin-bottom:12px}
 .guide-modal-content .guide-body .step{font-size:.93rem}
+.pvp-guide h3{margin-top:18px}
+.pvp-guide .step{display:inline-flex;align-items:center;gap:7px}
+.pvp-action-icon{width:28px;height:28px;object-fit:contain;border-radius:4px;flex:none}
+.pvp-guide h3:first-child{margin-top:0}
+.pvp-guide p{color:#e2e5eb}
 .guide-terms{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#171a21;color:#e2e5eb}
 .guide-terms strong{color:var(--accent)}
 .action-glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:8px 18px;padding:0;list-style:none}
@@ -86,7 +95,7 @@ a{color:var(--blue);text-underline-offset:3px}
 .note{margin:20px 0 4px;color:var(--muted);font-size:.9rem}
 footer{max-width:var(--content-width);margin:0 auto;padding:0 36px 36px;color:var(--muted);font-size:.83rem}
 @container (min-width:720px){.split{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){header{padding:28px 18px 20px}main{padding:18px}.controls{padding:10px 14px}.control-inner{gap:8px}footer{padding:0 18px 24px}.guide-dialog{width:calc(100vw - 12px);max-height:94vh;border-radius:12px}.guide-dialog-shell{max-height:94vh}.guide-modal-head,.guide-modal-content{padding:16px}.guide-modal-title{font-size:1.2rem}}
+@media(max-width:700px){header{padding:28px 18px 20px}main{padding:18px}.controls{padding:10px 14px}.control-inner{gap:8px}footer{padding:0 18px 24px}.guide-dialog{width:calc(100vw - 12px);max-height:94vh;border-radius:12px}.guide-dialog-shell{max-height:94vh}.guide-modal-head,.guide-modal-content{padding:16px}.guide-tabs{padding:8px 16px}.guide-modal-title{font-size:1.2rem}}
 @media print{body{background:#fff;color:#111}.controls{position:static;background:white}.card{break-inside:avoid;background:#fff;color:#111;border-color:#777;box-shadow:none}.box,.step{background:#f4f4f4;color:#111;border-color:#aaa}.muted,.eyebrow,.source,footer,.lede{color:#333}.callout{background:#fff8dc;color:#111}button,input{display:none}a{color:#124d9c}}
 </style>
 </head>
@@ -127,6 +136,10 @@ footer{max-width:var(--content-width);margin:0 auto;padding:0 36px 36px;color:va
     <div class="guide-modal-head">
       <div><h2 class="guide-modal-title" id="guide-dialog-title"></h2><div class="guide-modal-meta"><span id="guide-dialog-role"></span><span class="level" id="guide-dialog-level"></span></div></div>
       <button type="button" class="guide-close" id="guide-dialog-close" aria-label="Close job guide">Close</button>
+    </div>
+    <div class="guide-tabs" id="guide-tabs" role="tablist" aria-label="Job guide sections" hidden>
+      <button type="button" id="guide-pve-tab" role="tab" aria-controls="guide-pve-panel" aria-selected="true" tabindex="0" data-guide-tab="pve">Quick card &amp; PvE</button>
+      <button type="button" id="guide-pvp-tab" role="tab" aria-controls="guide-pvp-panel" aria-selected="false" tabindex="-1" data-guide-tab="pvp">PvP</button>
     </div>
     <div class="guide-modal-content" id="guide-dialog-content"></div>
   </div>
@@ -306,6 +319,79 @@ const detailedGuides={
   'Botanist':`<h3>Gathering priorities · level 61</h3><ol><li>Use Truth of Forests and the gathering log to find the correct region and node.</li><li>Check yield, integrity, and boon indicators before spending GP; choose yield actions based on item value and remaining attempts.</li><li>Use Cordials between actions when GP recovery will not be wasted.</li><li>For collectables, toggle Collect before the first attempt and use the collectability actions available at level 61.</li></ol><p>Route logs, plants, and fibers used by Carpenter, Weaver, and Leatherworker; timed nodes reward planning.</p><div class="guide-caveat">Action availability changes with sync. There is no universal sequence for every node and collectable.</div>`,
   'Fisher':`<h3>Target-fish routine · level 51</h3><ol><li>Check the fishing log for location, bait, weather, time window, and prerequisite catches.</li><li>Cast with the correct bait; use bite timing/indicator to choose Precision or Powerful Hookset when available.</li><li>Use Patience when targeting large/collectable fish and the GP cost is worthwhile; select the matching Hookset.</li><li>Use Chum or Mooch only when they help your target; preserve GP and bait for the right window.</li></ol><p>Fishing has no single rotation: the fish’s bite, weather, time, bait, and chain conditions determine the right action.</p><div class="guide-caveat">Based on saved level 51 and the official 7.5 gathering overview. Check target-specific conditions and synced action unlocks.</div>`
 };
+const pvpGuides={
+  'Paladin':{role:'Tank · target debuffs, combo pressure, and ally protection',url:'paladin',combos:[
+    {title:'Shield Smite burst',actions:['Shield Smite','Imperator','Confiteor','Blade of Faith','Blade of Truth','Blade of Valor'],detail:'Use Shield Smite immediately before the burst: it increases the target’s damage taken by 10% and halves Guard’s defensive bonus for 10s. Imperator grants the Confiteor/Blade chain for 15s; stay close enough for the follow-up AoE hits.'},
+    {title:'Atonement combo',actions:['Fast Blade','Riot Blade','Imperator','Royal Authority / Atonement','Supplication','Sepulchre'],detail:'Imperator also grants Atonement Ready for 15s, changing the combo finisher into a three-hit Atonement chain. Keep the combo moving and spend the proc before it expires.'}
+  ],timing:'Imperator has a 20s recast, so use it to start a committed focus-fire window rather than on cooldown into guarded targets. Choose the Atonement route for its chained hits or the Confiteor/Blade route for close-range group damage; both ready effects last 15s.',survive:'Use Holy Sheltron before entering danger. If its barrier is fully absorbed, it grants 8s of damage reduction; if it expires unbroken, it instead grants a damage buff. Guardian redirects damage from a nearby ally for 8s, so save it for a teammate being focused.'},
+  'Warrior':{role:'Tank · Guard denial, pulls, and empowered follow-ups',url:'warrior',combos:[
+    {title:'Primal Scream burst',actions:['Primal Scream (Limit Break)','Onslaught','Primal Rend','Primal Ruination','Build 3 weaponskill stacks','Primal Wrath'],detail:'Primal Scream prevents enemies in its cone from using Guard for 15s and grants 15s of Inner Release. Onslaught adds 10% damage taken for 10s; Primal Rend stuns for 2s and readies Primal Ruination for 15s. Keep attacking to build the three stacks for Primal Wrath.'},
+    {title:'Catch and cash out',actions:['Blota','Inner Chaos'],detail:'Blota pulls a target to you and readies Inner Chaos for 15s. Use it to pull a retreating opponent into allied burst, then spend Inner Chaos before the ready effect ends.'}
+  ],timing:'Start Primal Scream when your party can immediately follow the Guard-denial window. Its Inner Release also empowers Primal Rend, Primal Ruination, Inner Chaos, and Chaotic Cyclone for 15s. Bloodwhetting grants Chaotic Cyclone Ready for 15s; use the AoE follow-up while the healing/barrier is active.',survive:'Bloodwhetting converts weaponskill damage into healing and adds a barrier for 10s, making it a strong engage window. Orogeny consumes 10% of current HP and is strongest near full health, so avoid spending it when low.'},
+  'Dark Knight':{role:'Tank · gather enemies, then spend short damage windows',url:'darkknight',combos:[
+    {title:'Salted Earth control',actions:['Plunge','Salted Earth','Salt and Darkness'],detail:'Plunge applies a 12s healing-received penalty to one target. Salted Earth draws nearby enemies in and creates a 10s damage/healing field; use Salt and Darkness during that field to deal damage and bind enemies for 2s.'},
+    {title:'Blackblood combo',actions:['The Blackest Night','Shadowbringer','Scarlet Delirium','Comeuppance','Torcleaver'],detail:'The Blackest Night grants Dark Arts if its barrier breaks, letting Shadowbringer avoid its 12,000 HP cost. Shadowbringer then grants Blackblood for 10s, enabling the three-hit combo; each hit becomes stronger as your HP falls.'},
+    {title:'Eventide Limit Break',actions:['Eventide','Disesteem','Scarlet Delirium','Comeuppance','Torcleaver'],detail:'Eventide grants Scorn for Disesteem for 15s and Blackblood for the combo for 10s. It drops you to 1 HP, so use it with your team ready to follow up; its damage is strongest when activated near full HP.'}
+  ],timing:'Use Salt and Darkness before Salted Earth’s 10s field ends. Shadowbringer’s Blackblood combo is another compact 10s window. Eventide’s survival effect lasts 10s, while its Disesteem follow-up lasts 15s; do not delay the follow-ups.',survive:'The Blackest Night shields you or an ally for 8s and can turn incoming damage into a free Shadowbringer. Salted Earth also heals you and reduces damage taken while you stand in it; use it on the objective rather than diving past your party.'},
+  'White Mage':{role:'Healer · short vulnerability setup and follow-up charges',url:'whitemage',combos:[
+    {title:'Seraph Strike window',actions:['Seraph Strike','Glare IV (up to 3)','Afflatus Misery'],detail:'Seraph Strike grants three Sacred Sight stacks and Cure III Ready for 20s. Spend the stacks on Glare IV for damage, or use Cure III when nearby allies need the area heal. Afflatus Misery is a separate 12,000-potency area hit.'},
+    {title:'Set up allied burst',actions:['Miracle of Nature','Allied burst / Afflatus Misery'],detail:'Miracle of Nature prevents most actions for 2s and increases the target’s damage taken by 20%. Use it just before your team’s damage lands; it can be removed by Purify.'},
+    {title:'Afflatus Purgation (Limit Break)','actions':['Afflatus Purgation','Follow-up on the stunned line'],detail:'Aim the 18,000-potency line through grouped enemies. It stuns for 2s and grants nearby allies a 15s Regen, creating a clear team follow-up window.'}
+  ],timing:'Seraph Strike’s three Glare IV/Cure III-ready stacks last 20s, so spend them during a push instead of immediately if the team is not ready. Miracle of Nature’s 2s vulnerability window is brief; call it before using your own or allied burst.',survive:'Aquaveil gives an ally a 10s barrier and can remove one Purifiable status. Use Cure II for a pressured ally, or spend Cure III Ready on a nearby group; keep position behind the frontline.'},
+  'Scholar':{role:'Healer · coordinated damage amplification and spread pressure',url:'scholar',combos:[
+    {title:'Team burst setup',actions:['Expedient','Chain Stratagem','Biolysis','Broil IV'],detail:'Expedient gives nearby allies 10% more damage and 25% movement speed for 10s, and grants Recitation for 20s. Chain Stratagem makes the focus target take 10% more damage for 10s and halves Guard’s defensive bonus. Recitation strengthens Biolysis, which also reduces healing received by 15% for 12s.'},
+    {title:'Spread pressure',actions:['Biolysis','Deployment Tactics'],detail:'After applying your Biolysis to an enemy, target that enemy with Deployment Tactics to spread the remaining DoT and healing-received penalty to nearby enemies. Deployment Tactics has two charges.'},
+    {title:'Seraphism (Limit Break)','actions':['Seraphism','Seraphic Halo / Accession'],detail:'Seraphism lasts 20s: Broil IV becomes the 9,000-potency area attack Seraphic Halo, while the Limit Break button becomes Accession for an area heal and barrier. Choose the heal when your party needs to survive the push.'}
+  ],timing:'Line up Expedient and Chain Stratagem for a coordinated 10s focus window; Biolysis lasts 12s, so apply it during that window and spread it when enemies cluster. Seraphism charges in 90s and can stabilize a full teamfight.',survive:'Adloquium gives a target a 12s barrier and 10% damage reduction; apply it before your frontline commits. Stay in range of allies so Expedient and Seraphism can reach them.'},
+  'Dragoon':{role:'Melee DPS · timed jump-in and empowered line attacks',url:'dragoon',combos:[
+    {title:'Life of the Dragon burst',actions:['High Jump','Heavens’ Thrust','Geirskogul','Nastrond','Starcross'],detail:'High Jump grants Heavensent for 10s, changing the combo follow-up to Heavens’ Thrust. Geirskogul then grants a 10s window with 25% increased damage plus Nastrond and Starcross Ready; use Nastrond on a target at 50% HP or less.'},
+    {title:'Sky High Limit Break',actions:['Sky High (4s airborne)','Move over the group','Sky Shatter'],detail:'Sky Shatter lands automatically when the 4s Sky High effect ends. Its damage doubles against enemies within 5 yalms and grants you a 10s barrier; position over a clustered fight before landing.'}
+  ],timing:'Geirskogul’s Life of the Dragon and both follow-up actions last 10s, so use them in one coordinated entry. Chaotic Spring ignores Guard and absorbs 200% of damage dealt as HP; reserve it for a target your party is pressuring. Elusive Jump gives Wyrmwind Thrust Ready for 10s.',survive:'Horrid Roar reduces damage enemies deal to you by 50% for 10s; use it as you enter rather than after you are nearly knocked out. Geirskogul increases damage you suffer by 15% for its 10s burst, so do not dive alone.'},
+  'Samurai':{role:'Melee DPS · set up Kuzushi for a decisive finisher',url:'samurai',combos:[
+    {title:'Kuzushi → Zantetsuken kill window',actions:['Hissatsu: Chiten','Mineuchi','Zantetsuken (Limit Break)'],detail:'Chiten reduces damage taken for 4s and sets up Kuzushi when its counterattack hits. Mineuchi stuns for 2s, adds 15% damage taken for 4s, and can extend Kuzushi to 6s. Zantetsuken deals damage equal to the target’s maximum HP while Kuzushi is active and ignores Guard.'},
+    {title:'Kaiten area combo',actions:['Hissatsu: Soten','Hyosetsu','Mangetsu','Oka'],detail:'Soten grants Kaiten for 10s and changes Yukikaze/Gekko/Kasha into these nearby-target actions. Use the chain when enemies are grouped around the objective.'},
+    {title:'Namikiri follow-up',actions:['Ogi Namikiri','Kaeshi: Namikiri'],detail:'Ogi Namikiri automatically changes to Kaeshi: Namikiri. Each hit can reach 12,000 potency against one target; use the cone when the focus target is lined up or multiple enemies are grouped.'}
+  ],timing:'The Zantetsuken setup depends on Kuzushi, not just a full Limit Break gauge; wait for the debuff, then use the finisher inside its short window. Ogi Namikiri recasts every 16s, while Soten has three charges, so keep one gap-closer available when possible.',survive:'Chiten is both a counter and 4s of 33% damage reduction; activate it when opponents are committing hits. Meikyo Shisui gives a short status/knockback protection window and a ready Tendo Setsugekka chain for 10s.'},
+  'Black Mage':{role:'Magical ranged DPS · build Astral Fire, then spend guarded windows',url:'blackmage',combos:[
+    {title:'Astral Fire pressure',actions:['Fire','Fire III','Fire IV','High Fire II'],detail:'Fire starts Astral Fire; Fire III and Fire IV step it up, then High Fire II returns to Fire. Each cast also grants Paradox for 15s, so weave Paradox in before it expires.'},
+    {title:'Wreath of Fire burst',actions:['Astral Fire','Elemental Weave → Wreath of Fire','Fire spells / Paradox','Burst'],detail:'Wreath of Fire lasts 10s and adds damage to each spell cast while ignoring Guard. Burst adds a 15,000-potency area hit and a 15,000 barrier; use the window on clustered opponents, not into an empty lane.'},
+    {title:'Soul Resonance Limit Break',actions:['Soul Resonance','Spend 6 Flare / Freeze stacks','Flare Star or Frost Star'],detail:'Soul Resonance gives six upgraded Fire/Blizzard actions for 30s and Elemental Star for 60s. During Astral Fire, Flare Star deals 20,000 potency plus a 12s burn; during Umbral Ice, Frost Star deals 20,000 and Deep Freezes for 3s.'}
+  ],timing:'Keep Astral Fire active for Wreath of Fire and use its 10s cast-triggered damage window to pressure targets who are Guarding. Save Frost Star for a control follow-up or Flare Star for sustained damage; Burst and Xenoglossy have independent recasts.',survive:'Use Wreath of Ice during Umbral Ice when you expect to be focused: it reduces damage taken by 20% for 10s and retaliates when hit. Aetherial Manipulation moves you to an ally every 8s; Lethargy cuts target damage for 5s and applies a short Heavy.'},
+  'Summoner':{role:'Magical ranged DPS · choose a summon window for the teamfight',url:'summoner',combos:[
+    {title:'Dreadwyrm Trance / Bahamut Limit Break',actions:['Summon Bahamut','Megaflare','Astral Impulse','Deathflare'],detail:'Bahamut’s 20s trance opens with an automatic 20,000-potency Megaflare; Wyrmwave then auto-targets low-HP enemies. Ruin III becomes Astral Impulse, and Deathflare is available during the trance.'},
+    {title:'Firebird Trance / Phoenix Limit Break',actions:['Summon Phoenix','Fountain of Fire','Brand of Purgatory'],detail:'Phoenix’s 20s trance opens with party healing over time. Ruin III becomes Fountain of Fire; Brand of Purgatory hits the target and nearby enemies and reduces their damage dealt by 50% for 6s.'},
+    {title:'Short follow-up',actions:['Crimson Cyclone','Crimson Strike'],detail:'Crimson Cyclone rushes to the target and readies Crimson Strike for 10s. The follow-up deals 12,000 potency to the first enemy and knocks back nearby opponents.'}
+  ],timing:'Bahamut and Phoenix each require a full Limit Break gauge and have a 90s charge time; use Bahamut to pressure a grouped/low-health team and Phoenix when your party needs healing while contesting. Necrotize grants up to two Further Ruin charges for Ruin IV; Slipstream leaves a 6s damage-over-time field and speeds allies near the target.',survive:'Radiant Aegis gives you or an ally a 10s barrier and 25% damage reduction. Mountain Buster stuns a cone for 2s and reduces your damage taken by 15% for 5s, so use it when opponents close in or your team commits.'}
+};
+const pvpActionIcons={
+  'Paladin':{
+    'Shield Smite':'e09ab38fcf5dc0de0f799d6b4a2e48ed03c8e06a','Imperator':'96686a4a337625121fb463b4cf65f93f01955546','Confiteor':'89abaf2266f70e33e486e6cf5ff338ade9719786','Blade of Faith':'2f944d27fc3705822d461cd9e46ae2c288c80ee8','Blade of Truth':'0f4597a0f6f40a77de83b1ce656d81345a5613ef','Blade of Valor':'115a30be11fa866d366d36b07d8542a0efd667bb','Fast Blade':'b6e3e8407297c7ddfdb89ded7805c1bf3f686763','Riot Blade':'16fb67b5a63cab9b4b6ac910d446c8ef975add39','Royal Authority':'fa5810b4d52f18313e35508984d1c36008b6a214','Atonement':'35a45eefc453b71019fda6740cfc01c51f3d3a03','Supplication':'0c9ad99255dfafe8b61add77dd8989fbac4cf228','Sepulchre':'3e574dfaed064f63b4dc7eebe9bb90f2449d09e6'
+  },
+  'Warrior':{
+    'Primal Scream':'6bcfcb1fa456db189719af5c6e06d82f24c40191','Onslaught':'90e5bf247f1527c6f9b417b79014131b75657aa8','Primal Rend':'7dcf0639ab9919a5e4a6e94597813727101b5711','Primal Ruination':'a4d4abb06f2715fa93c22a98d758d0200855453d','Primal Wrath':'577d5e3f01d779e07ede598103613549606a64ef','Blota':'c0a4d063fb602de6211f217192680b05d2d64698','Inner Chaos':'a772bf3f04c0254fc16bf731c6a4fd8565d5930e'
+  },
+  'Dark Knight':{
+    'Plunge':'3e7f296d44600715e2bc8c0b5420d7b795afda3e','Salted Earth':'4e8120ac0d17ab2daeefc27ca75e58a2d7d7da09','Salt and Darkness':'5aa3108720c2431e655adb077eb533b60ce21312','The Blackest Night':'1ceca4c94f71633fea2d1d23b75384672dd6b82b','Shadowbringer':'775946c6b9e7bd369a0a68635662781175930c0c','Scarlet Delirium':'b2f372c47ae3a92ee1d28661065743661c5fa425','Comeuppance':'65a3f91205b57d261d3b34b83e419716a77b09b0','Torcleaver':'750267df5336356bee1fb6ed174265e6bc3c2496','Eventide':'2f52efe634939c12aaf8d17525fd4a52a54002f9','Disesteem':'5120d2e81e82757f9f84cd9bca7d3983bc7a63b7'
+  },
+  'White Mage':{
+    'Seraph Strike':'8f0999ae68bff865ab683d7f1059024d126b013e','Glare IV':'928a4cb28079785539b6b24b6c890db6a5691703','Afflatus Misery':'67c045d9c3c41f736c36022272cefd8c0980f19f','Cure III':'3c4b6cbc3b8ae09ebf0dc3c69c16594e211cdfe6','Miracle of Nature':'1245aecd31eaf0821a81907c6664946404770339','Afflatus Purgation':'885443eeb029d7cbca537be10edca5eb6c920401'
+  },
+  'Scholar':{
+    'Expedient':'5f98fdab5e9b3c01f61588afd6f60ceeb8fc7966','Chain Stratagem':'23a8a3db9390a92f29e6df238044537361682fab','Biolysis':'f1a089378baca67848f466998eaf675ca65b241f','Broil IV':'f6608e86b2f0526d4f9fd593eac7cb7e8a674668','Deployment Tactics':'ba157dccbbb4761461ca40b5e03c2a882498cdf3','Seraphism':'fb3ffdaf3d55f8c9813f1a0d827a7cc736cd8802','Seraphic Halo':'7f4ce8d90ce96634d7c028ef2990dfc9f61b8417','Accession':'d8137bd2178a9071507f4d74e4ce4d1282cacc4c'
+  },
+  'Dragoon':{
+    'High Jump':'bbb6cc31f11ffe457f6e893d48924739c1ded02a','Heavens’ Thrust':'fae7c03f0a715ea2494d384a5a4b38fd3a7a558b','Geirskogul':'40d9f18cff0687b38369f777aa53289e7b9fbdec','Nastrond':'077f033d215fc2852c0a24294344701a413d7fc6','Starcross':'3fe6e2871437862b13263261354d1e9b0432a96f','Sky High':'7024a69ca8e1a03ac68e8680380d47e443f6e6a3','Sky Shatter':'82f321a762fc70566c427f2e2dfda71ce4e0718b'
+  },
+  'Samurai':{
+    'Hissatsu: Chiten':'2f482255082d1bbb81b74609b8d3f374073e2f30','Mineuchi':'c73a2812a60a1d4905999e4ed74619e7319449b7','Zantetsuken':'ff8b2867c7cbf972efb8da7deaf7a5c4f48d60cb','Hissatsu: Soten':'4319cb6547b05b752ade2cd29a192146e77770fb','Hyosetsu':'79456c6255deea729d1bc1637362c55d9e2ac996','Mangetsu':'3a4302dbe77ba8ab0c294a18ae2ed7ae2122c4df','Oka':'2177f5db1158be2e88d7bb12c44dee594c64ccbb','Ogi Namikiri':'2ae0363856a5ee2cf457d107dee97b25d53ae416','Kaeshi: Namikiri':'511537fac5a52af6263ec710e0f44f3bacb27d12'
+  },
+  'Black Mage':{
+    'Fire':'bd8aefe983c379ed726996e5030785d492cef722','Fire III':'a4377a1577e112a8ad4bc7edb0d6bdcadda363ba','Fire IV':'c19670b228b7a32f1555a892ad6c6f6cf5a299eb','High Fire II':'2ca4ab1694ca1efcaa13a0fa7e56272629ba9d17','Paradox':'1fd314a320e0ffcf7b928a1e8edb882a7803a7a9','Elemental Weave':'149acbbde977039fb3ec6373b8b17b9a87e3079e','Wreath of Fire':'b04bdeff71509c8b458f0f014b2b45d1916f213c','Burst':'f2047323e6e33591811d0303209137f0f841cd81','Soul Resonance':'b834e18e2f5e1eb8dcdde2e1360761650e6296a3','Flare Star':'461c3195ccdfe578730607501433fe1f2866b2fc','Frost Star':'070c3efb2ebffae5c55c3c3ba76d03dcb0bc16ef'
+  },
+  'Summoner':{
+    'Summon Bahamut':'7ef1dd621306bd909533ec27e89d0c1dc00da182','Megaflare':'2a26548300186f20cfb000ecd2e279e952b0daf7','Astral Impulse':'a4f03f56fc241517b2f1d3b66f44968caf83d6f7','Deathflare':'2debb2b7003d1f2e47bedc8444867d059fa80371','Summon Phoenix':'43a7121c604b4da78f2a9d4110cc2a85bc6c6425','Fountain of Fire':'38e05864b47b78020da96fc263981869c4b6a5c9','Brand of Purgatory':'263f013078d0d6bedf26eaabc03f7db2574460dc','Crimson Cyclone':'79fa50e276f79eda778dfce164dc19481e609e30','Crimson Strike':'20b52c9ffc91356c6aceaaf9752e942df7bceffb'
+  }
+};
 const actionMeanings={
   'Fast Blade':'Starts Paladin’s single-target combo.',
   'Riot Blade':'Combo follow-up that restores MP.',
@@ -406,32 +492,149 @@ const guideDialog=document.getElementById('guide-dialog');
 const guideTitle=document.getElementById('guide-dialog-title');
 const guideRole=document.getElementById('guide-dialog-role');
 const guideLevel=document.getElementById('guide-dialog-level');
+const guideTabs=document.getElementById('guide-tabs');
 const guideContent=document.getElementById('guide-dialog-content');
+const guideTabButtons=[...guideTabs.querySelectorAll('[role="tab"]')];
 const closeGuide=document.getElementById('guide-dialog-close');
 let guideOpener=null;
 let profileSnapshot=null;
+function selectGuideTab(name,focus=false){
+  for(const tab of guideTabButtons){
+    const selected=tab.dataset.guideTab===name;
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex=selected?0:-1;
+    if(selected&&focus)tab.focus();
+  }
+  document.getElementById('guide-pve-panel').hidden=name!=='pve';
+  document.getElementById('guide-pvp-panel').hidden=name!=='pvp';
+  guideContent.scrollTop=0;
+}
+function appendPvpGuide(panel,title){
+  const guide=pvpGuides[title];
+  const overview=document.createElement('aside');
+  overview.className='guide-terms';
+  overview.textContent='PvP actions are separate from PvE. Use these sequences as burst priorities, not a fixed script; check your action-ready and status timers during a match.';
+  panel.append(overview);
+  const role=document.createElement('p');
+  role.className='muted';
+  role.textContent=guide.role;
+  panel.append(role);
+  const comboHeading=document.createElement('h3');
+  comboHeading.textContent='Burst combos and follow-ups';
+  panel.append(comboHeading);
+  for(const combo of guide.combos){
+    const section=document.createElement('section');
+    const heading=document.createElement('h3');
+    heading.textContent=combo.title;
+    const flow=document.createElement('div');
+    flow.className='flow';
+    for(const [index,action] of combo.actions.entries()){
+      if(index){
+        const arrow=document.createElement('span');
+        arrow.className='arrow';
+        arrow.setAttribute('aria-hidden','true');
+        arrow.textContent='→';
+        flow.append(arrow);
+      }
+      const step=document.createElement('span');
+      step.className='step';
+      const iconMap=pvpActionIcons[title];
+      const iconNames=action.split(/\s*(?:→|\/|\bor\b)\s*/i).map(name=>name.replace(/\s+\([^)]*\)$/,'').trim());
+      for(const iconName of iconNames){
+        const hash=iconMap&&iconMap[iconName];
+        if(!hash)continue;
+        const icon=document.createElement('img');
+        icon.className='pvp-action-icon';
+        icon.src=`https://lds-img.finalfantasyxiv.com/d/${hash}.png`;
+        icon.alt='';
+        icon.setAttribute('aria-hidden','true');
+        icon.loading='lazy';
+        icon.decoding='async';
+        icon.referrerPolicy='no-referrer';
+        icon.addEventListener('error',()=>icon.remove(),{once:true});
+        step.append(icon);
+      }
+      const label=document.createElement('span');
+      label.textContent=action;
+      step.append(label);
+      flow.append(step);
+    }
+    const detail=document.createElement('p');
+    detail.className='combo-note';
+    detail.textContent=combo.detail;
+    section.append(heading,flow,detail);
+    panel.append(section);
+  }
+  for(const [heading,text] of [['Timing and target selection',guide.timing],['Survival and team play',guide.survive]]){
+    const section=document.createElement('section');
+    const title=document.createElement('h3');
+    title.textContent=heading;
+    const description=document.createElement('p');
+    description.textContent=text;
+    section.append(title,description);
+    panel.append(section);
+  }
+  const shared=document.createElement('aside');
+  shared.className='guide-terms';
+  shared.textContent='Shared PvP basics: focus the same target as your party, use Guard against committed burst, and Recuperate before you are in knockout range.';
+  panel.append(shared);
+  const caveat=document.createElement('div');
+  caveat.className='guide-caveat';
+  caveat.textContent='The official PvP overview is marked updated for Patch 7.5. Action details and balance adjustments can change; check the current in-game tooltips and official guide.';
+  panel.append(caveat);
+  const source=document.createElement('div');
+  source.className='source';
+  source.append(document.createTextNode('Official actions: '));
+  const link=document.createElement('a');
+  link.href=`https://na.finalfantasyxiv.com/jobguide/${guide.url}/#pvp`;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  link.textContent=`${title} PvP Job Guide`;
+  source.append(link,document.createTextNode(' · '));
+  const overviewLink=document.createElement('a');
+  overviewLink.href='https://na.finalfantasyxiv.com/jobguide/pvp/';
+  overviewLink.target='_blank';
+  overviewLink.rel='noopener noreferrer';
+  overviewLink.textContent='PvP actions overview and patch adjustments';
+  source.append(overviewLink);
+  panel.append(source);
+}
 function openGuide(card){
   const title=card.querySelector('h2').textContent;
   const guide=detailedGuides[title]||'<p>Use the quick guide and in-game action tooltips as your reference for this job.</p>';
+  const hasPvp=Boolean(pvpGuides[title]);
   guideOpener=card.querySelector('.guide-toggle');
   guideTitle.textContent=title;
   guideRole.textContent=card.querySelector('.eyebrow').textContent;
   guideLevel.textContent=card.querySelector('.level').textContent;
   guideContent.replaceChildren();
+  guideTabs.hidden=!hasPvp;
+  const pvePanel=document.createElement('section');
+  pvePanel.id='guide-pve-panel';
+  pvePanel.className='guide-tab-panel';
+  pvePanel.setAttribute('role','tabpanel');
+  pvePanel.setAttribute('aria-labelledby','guide-pve-tab');
+  const pvpPanel=document.createElement('section');
+  pvpPanel.id='guide-pvp-panel';
+  pvpPanel.className='guide-tab-panel pvp-guide';
+  pvpPanel.setAttribute('role','tabpanel');
+  pvpPanel.setAttribute('aria-labelledby','guide-pvp-tab');
+  guideContent.append(pvePanel,pvpPanel);
+  if(hasPvp)appendPvpGuide(pvpPanel,title);
   const terms=document.createElement('aside');
   terms.className='guide-terms';
   terms.innerHTML='<strong>Reading the guide:</strong> GCD means your repeating weapon-skill/spell buttons; oGCD means abilities woven between them. Keep using the next combo action shown, and avoid pressing so many abilities that your next attack is delayed. A DoT keeps dealing damage after its cast; refresh it near expiry. Burst means a short damage-buff window. Crafting CP and gathering GP are separate action resources.';
-  guideContent.append(terms);
+  pvePanel.append(terms);
   if(profileSnapshot&&Object.prototype.hasOwnProperty.call(profileSnapshot.jobs,title)){
     const level=profileSnapshot.jobs[title];
     const note=document.createElement('aside');
     note.className='guide-terms';
     note.textContent=`Lodestone level: ${level===null?'not unlocked':level}. Profile refresh updates this level and badge only; rotation advice is maintained separately and may describe actions unavailable at your current level sync.`;
-    guideContent.append(note);
+    pvePanel.append(note);
   }
   for(const child of card.children){
     if(child.classList.contains('card-head')||child.classList.contains('source')||child.classList.contains('guide-toggle'))continue;
-    guideContent.append(child.cloneNode(true));
+    pvePanel.append(child.cloneNode(true));
   }
   const actionSet=new Map();
   for(const action of card.querySelectorAll('.action')){
@@ -454,16 +657,33 @@ function openGuide(card){
       list.append(item);
     }
     glossary.append(list);
-    guideContent.append(glossary);
+    pvePanel.append(glossary);
   }
   const guideBody=document.createElement('section');
   guideBody.className='guide-body';
   guideBody.innerHTML=guide;
-  guideContent.append(guideBody);
+  pvePanel.append(guideBody);
   const source=card.querySelector('.source');
-  if(source)guideContent.append(source.cloneNode(true));
+  if(source)pvePanel.append(source.cloneNode(true));
+  selectGuideTab('pve');
   guideDialog.showModal();
 }
+guideTabs.addEventListener('click',event=>{
+  const tab=event.target.closest('[role="tab"]');
+  if(tab)selectGuideTab(tab.dataset.guideTab);
+});
+guideTabs.addEventListener('keydown',event=>{
+  const current=guideTabButtons.indexOf(event.target);
+  if(current<0)return;
+  let next=current;
+  if(event.key==='ArrowRight')next=(current+1)%guideTabButtons.length;
+  else if(event.key==='ArrowLeft')next=(current+guideTabButtons.length-1)%guideTabButtons.length;
+  else if(event.key==='Home')next=0;
+  else if(event.key==='End')next=guideTabButtons.length-1;
+  else return;
+  event.preventDefault();
+  selectGuideTab(guideTabButtons[next].dataset.guideTab,true);
+});
 closeGuide.addEventListener('click',()=>guideDialog.close());
 guideDialog.addEventListener('click',event=>{
   if(event.target===guideDialog)guideDialog.close();
@@ -477,7 +697,9 @@ for(const card of cards){
     const name=action.innerText.trim();
     return name+' '+(actionMeanings[name]||'');
   }).join(' ');
-  card.dataset.guideSearch=((detailedGuides[title]||'').replace(/<[^>]*>/g,' ')+' '+actionSearch).toLowerCase();
+  const pvpGuide=pvpGuides[title];
+  const pvpSearch=pvpGuide?['PvP',pvpGuide.role,pvpGuide.timing,pvpGuide.survive,...pvpGuide.combos.map(combo=>[combo.title,...combo.actions,combo.detail].join(' '))].join(' '):'';
+  card.dataset.guideSearch=((detailedGuides[title]||'').replace(/<[^>]*>/g,' ')+' '+actionSearch+' '+pvpSearch).toLowerCase();
   const button=document.createElement('button');
   button.className='guide-toggle';
   button.type='button';
